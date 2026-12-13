@@ -25,6 +25,7 @@ import { Combobox } from '../../core/interfaces/combobox';
 import { CategoryService } from '../../core/services/category.service';
 import { ExpensesService } from '../../core/services/expenses.service';
 import { IncomesService } from '../../core/services/incomes.service';
+import { MonthlyLedgerService } from '../../core/services/monthly-ledger.service';
 import { MovementsService } from '../../core/services/movement.service';
 import { ConfirmModalComponent } from '../../modals/confirm-modal/confirm-modal.component';
 import { CreateMovementModalComponent } from '../../modals/create-movement-modal/create-movement-modal.component';
@@ -59,6 +60,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private readonly categoriesService = inject(CategoryService);
   private readonly incomesService = inject(IncomesService);
   private readonly expensesService = inject(ExpensesService);
+  private readonly monthlyLedgerService = inject(MonthlyLedgerService);
   private readonly destroyRef = inject(DestroyRef);
 
   private summarySubscription?: Subscription;
@@ -146,6 +148,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   ];
 
   ngOnInit(): void {
+    void this.monthlyLedgerService.syncMonthlyLedgerToCurrent();
     this.selectedMonth = this.getCurrentMonth();
     this.selectedMonthDate = this.monthKeyToDate(this.selectedMonth);
     this.loadCategories();

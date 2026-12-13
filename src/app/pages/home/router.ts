@@ -22,4 +22,8 @@ export const routes: Routes = [
         path: routesEnum.analytics,
         loadComponent: () => import('../analytics/analytics.component').then((m) => m.AnalyticsComponent)
     },
+    {
+        path: routesEnum.capital,
+        loadComponent: () => import('../capital-overview/capital-overview.component').then((m) => m.CapitalOverviewComponent)
+    },
 ];

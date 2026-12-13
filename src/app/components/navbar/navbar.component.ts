@@ -28,14 +28,15 @@ export class NavbarComponent implements OnInit {
   readonly navItems = [
     { label: 'Inicio', route: '/' },
     { label: 'Analitica', route: `/${routesEnum.analytics}` },
+    { label: 'Capital acumulado', route: `/${routesEnum.capital}` },
     { label: 'Ingresos', route: `/${routesEnum.income}` },
     { label: 'Gastos', route: `/${routesEnum.expenses}` },
-    { label: 'Categorías', route: `/${routesEnum.category}` }
+    { label: 'Categorias', route: `/${routesEnum.category}` }
   ];
 
   readonly userMenuItems: MenuItem[] = [
     {
-      label: 'Cerrar sesión',
+      label: 'Cerrar sesion',
       icon: 'pi pi-sign-out',
       command: () => void this.onLogout()
     }

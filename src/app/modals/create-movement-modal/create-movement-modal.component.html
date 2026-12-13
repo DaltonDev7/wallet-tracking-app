@@ -86,6 +86,8 @@
             </label>
             <div class="relative">
               <input
+                type="text"
+                inputmode="decimal"
                 formControlName="amount"
                 mask="separator.2"
                 class="w-full rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm
@@ -120,19 +122,18 @@
           <label class="mb-1 block text-xs font-medium text-slate-600">
             Categoría
           </label>
-          <select
+          <p-select
             formControlName="category"
-            class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm
-                   text-slate-700 outline-none ring-1 ring-transparent
-                   focus:border-slate-900 focus:ring-slate-900/5"
-          >
-            <option value="" disabled>Selecciona una categoría</option>
-            @for (cat of categories; track cat.value) {
-              <option [value]="cat.value">
-                {{ cat.label }}
-              </option>
-            }
-          </select>
+            [options]="categories"
+            optionLabel="label"
+            optionValue="value"
+            placeholder="Selecciona una categoría"
+            [filter]="true"
+            filterPlaceholder="Buscar categoría..."
+            [showClear]="true"
+            styleClass="w-full"
+            appendTo="body">
+          </p-select>
           @if (form.get('category')?.invalid && form.get('category')?.touched) {
             <p class="mt-1 text-[11px] text-red-500">
               Selecciona una categoría.

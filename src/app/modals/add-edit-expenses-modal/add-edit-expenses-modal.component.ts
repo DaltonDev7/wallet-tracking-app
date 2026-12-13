@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormGroup, FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { NgxMaskDirective } from 'ngx-mask';
 import { DatePickerModule } from 'primeng/datepicker';
+import { SelectModule } from 'primeng/select';
 import { Category, FixedExpense } from '../../core/interfaces/movements';
 import { CategoryService } from '../../core/services/category.service';
 import { Combobox } from '../../core/interfaces/combobox';
@@ -15,7 +16,7 @@ import { Combobox } from '../../core/interfaces/combobox';
 @Component({
   selector: 'app-add-edit-expenses-modal',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, NgxMaskDirective, DatePickerModule],
+  imports: [CommonModule, ReactiveFormsModule, NgxMaskDirective, DatePickerModule, SelectModule],
   templateUrl: './add-edit-expenses-modal.component.html',
   styleUrl: './add-edit-expenses-modal.component.scss'
 })

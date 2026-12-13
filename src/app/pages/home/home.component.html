@@ -1,14 +1,11 @@
-<div class="min-h-screen flex flex-col overflow-x-hidden">
+<div class="min-h-screen overflow-x-hidden lg:flex">
+  <app-navbar class="shrink-0"></app-navbar>
 
-
-    <app-navbar></app-navbar>
-
-    <!-- Contenido -->
+  <div class="flex min-h-screen min-w-0 flex-1 flex-col">
     <main class="min-w-0 flex-1 bg-slate-50">
-        <router-outlet></router-outlet>
+      <router-outlet></router-outlet>
     </main>
 
-    <!-- Footer fijo abajo sin scroll extra -->
     <app-footer></app-footer>
-
+  </div>
 </div>

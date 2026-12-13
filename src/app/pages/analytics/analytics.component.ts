@@ -14,6 +14,7 @@ import { Category, FixedExpense, FixedIncome, Movement } from '../../core/interf
 import { CategoryService } from '../../core/services/category.service';
 import { ExpensesService } from '../../core/services/expenses.service';
 import { IncomesService } from '../../core/services/incomes.service';
+import { MonthlyLedgerService } from '../../core/services/monthly-ledger.service';
 import { MovementsService } from '../../core/services/movement.service';
 
 type MonthSnapshot = {
@@ -51,6 +52,7 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
   private readonly incomesService = inject(IncomesService);
   private readonly movementsService = inject(MovementsService);
   private readonly expensesService = inject(ExpensesService);
+  private readonly monthlyLedgerService = inject(MonthlyLedgerService);
   private readonly categoriesService = inject(CategoryService);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -107,6 +109,7 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
   };
 
   ngOnInit(): void {
+    void this.monthlyLedgerService.syncMonthlyLedgerToCurrent();
     this.categoriesService
       .getUserCategories$()
       .pipe(takeUntilDestroyed(this.destroyRef))

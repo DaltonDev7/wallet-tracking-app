@@ -99,7 +99,7 @@
                             class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-xs text-slate-400">
                             DOP
                         </span>
-                        <input formControlName="amount" mask="separator.2" placeholder="0.00"
+                        <input type="text" inputmode="decimal" formControlName="amount" mask="separator.2" placeholder="0.00"
                             class="w-full rounded-lg border pl-12 pr-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500"
                             [ngClass]="{
               'border-slate-300': !hasError('amount','required') && !hasError('amount','min'),

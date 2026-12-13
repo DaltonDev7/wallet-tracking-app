@@ -1,54 +1,14 @@
-<nav class="sticky top-0 z-40 border-b border-surface-200/80 bg-white/85 backdrop-blur-xl">
-  <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-    <a routerLink="/" class="flex items-center gap-3">
+<aside class="w-full border-b border-surface-200 bg-white lg:min-h-screen lg:w-72 lg:border-b-0 lg:border-r">
+  <div class="flex items-center justify-between px-4 py-4 lg:px-5">
+    <a routerLink="/" class="flex items-center gap-3" (click)="closeMenu()">
       <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary text-sm font-semibold text-primary-contrast shadow-lg">
         WT
       </div>
-      <div class="hidden sm:block">
+      <div>
         <p class="text-sm font-semibold text-color-emphasis">Wallet Tracking</p>
-        <p class="text-xs text-muted-color">Tu panel financiero diario</p>
+        <p class="text-xs text-muted-color">Panel financiero</p>
       </div>
     </a>
-
-    <div class="hidden items-center gap-2 md:flex">
-      @for (item of navItems; track item.route) {
-        <a
-          [routerLink]="item.route"
-          routerLinkActive="bg-primary-50 text-primary-700"
-          [routerLinkActiveOptions]="{ exact: item.route === '/' }"
-          class="rounded-full px-4 py-2 text-sm font-medium text-surface-600 transition hover:bg-surface-100 hover:text-color-emphasis">
-          {{ item.label }}
-        </a>
-      }
-    </div>
-
-    <div class="hidden items-center gap-3 md:flex">
-      <p-menu #userMenu [model]="userMenuItems" [popup]="true" appendTo="body" />
-
-      <button
-        pButton
-        type="button"
-        severity="secondary"
-        variant="text"
-        class="!rounded-full !px-2 !py-1"
-        (click)="userMenu.toggle($event)">
-        <span class="flex items-center gap-3">
-          @if (user()?.photoURL) {
-            <img
-              [src]="user()?.photoURL"
-              class="h-9 w-9 rounded-full object-cover ring-2 ring-primary-100"
-              alt="Avatar del usuario" />
-          } @else {
-            <p-avatar [label]="userInitial" shape="circle" styleClass="bg-primary text-primary-contrast" />
-          }
-          <span class="hidden text-left lg:block">
-            <span class="block text-sm font-medium text-color-emphasis">{{ user()?.displayName || 'Usuario' }}</span>
-            <span class="block text-xs text-muted-color">{{ user()?.email || 'Cuenta activa' }}</span>
-          </span>
-          <i class="pi pi-angle-down text-xs text-muted-color"></i>
-        </span>
-      </button>
-    </div>
 
     <button
       pButton
@@ -56,51 +16,72 @@
       severity="secondary"
       variant="text"
       icon="pi pi-bars"
-      class="md:hidden"
+      class="lg:hidden"
       (click)="toggleMenu()"
       [attr.aria-expanded]="isMenuOpen()"
-      aria-label="Abrir menú de navegación"></button>
+      aria-label="Abrir menu lateral"></button>
+  </div>
+
+  <div class="hidden px-4 pb-5 lg:block">
+    <div class="mb-4 rounded-2xl border border-surface-200 bg-surface-50 p-3">
+      <div class="flex items-center gap-3">
+        @if (user()?.photoURL) {
+          <img [src]="user()?.photoURL" class="h-10 w-10 rounded-full object-cover" alt="Avatar del usuario" />
+        } @else {
+          <p-avatar [label]="userInitial" shape="circle" styleClass="bg-primary text-primary-contrast" />
+        }
+        <div class="min-w-0">
+          <p class="truncate text-sm font-medium text-color-emphasis">{{ user()?.displayName || 'Usuario' }}</p>
+          <p class="truncate text-xs text-muted-color">{{ user()?.email || 'Cuenta activa' }}</p>
+        </div>
+      </div>
+    </div>
+
+    <nav class="flex flex-col gap-2">
+      @for (item of navItems; track item.route) {
+        <a
+          [routerLink]="item.route"
+          routerLinkActive="bg-primary-50 text-primary-700"
+          [routerLinkActiveOptions]="{ exact: item.route === '/' }"
+          class="rounded-xl px-3 py-2 text-sm font-medium text-surface-700 transition hover:bg-surface-100 hover:text-color-emphasis">
+          {{ item.label }}
+        </a>
+      }
+    </nav>
+
+    <button
+      pButton
+      type="button"
+      severity="danger"
+      variant="outlined"
+      label="Cerrar sesion"
+      icon="pi pi-sign-out"
+      class="mt-5 w-full"
+      (click)="onLogout()"></button>
   </div>
 
   @if (isMenuOpen()) {
-    <div class="border-t border-surface-200 bg-white px-4 py-4 md:hidden">
-      <div class="flex flex-col gap-2">
+    <div class="border-t border-surface-200 px-4 pb-5 lg:hidden">
+      <nav class="mt-4 flex flex-col gap-2">
         @for (item of navItems; track item.route) {
           <a
             [routerLink]="item.route"
             (click)="closeMenu()"
-            class="rounded-2xl px-4 py-3 text-sm font-medium text-surface-700 transition hover:bg-surface-100 hover:text-color-emphasis">
+            class="rounded-xl px-3 py-2 text-sm font-medium text-surface-700 transition hover:bg-surface-100 hover:text-color-emphasis">
             {{ item.label }}
           </a>
         }
-      </div>
+      </nav>
 
-      <div class="mt-4 rounded-2xl border border-surface-200 bg-surface-50 p-4">
-        <div class="flex items-center gap-3">
-          @if (user()?.photoURL) {
-            <img
-              [src]="user()?.photoURL"
-              class="h-10 w-10 rounded-full object-cover ring-2 ring-primary-100"
-              alt="Avatar del usuario" />
-          } @else {
-            <p-avatar [label]="userInitial" shape="circle" styleClass="bg-primary text-primary-contrast" />
-          }
-          <div>
-            <p class="text-sm font-medium text-color-emphasis">{{ user()?.displayName || 'Usuario' }}</p>
-            <p class="text-xs text-muted-color">{{ user()?.email || 'Cuenta activa' }}</p>
-          </div>
-        </div>
-
-        <button
-          pButton
-          type="button"
-          severity="danger"
-          variant="outlined"
-          label="Cerrar sesión"
-          icon="pi pi-sign-out"
-          class="mt-4 w-full"
-          (click)="onLogout()"></button>
-      </div>
+      <button
+        pButton
+        type="button"
+        severity="danger"
+        variant="outlined"
+        label="Cerrar sesion"
+        icon="pi pi-sign-out"
+        class="mt-4 w-full"
+        (click)="onLogout()"></button>
     </div>
   }
-</nav>
+</aside>

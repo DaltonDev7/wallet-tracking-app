@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NgxMaskDirective } from 'ngx-mask';
 import { DatePickerModule } from 'primeng/datepicker';
+import { SelectModule } from 'primeng/select';
 
 import { Combobox } from '../../core/interfaces/combobox';
 import { Category, MovementView } from '../../core/interfaces/movements';
@@ -12,7 +13,7 @@ import { CategoryService } from '../../core/services/category.service';
 @Component({
   selector: 'app-create-movement-modal',
   standalone: true,
-  imports: [ReactiveFormsModule, CommonModule, NgxMaskDirective, DatePickerModule],
+  imports: [ReactiveFormsModule, CommonModule, NgxMaskDirective, DatePickerModule, SelectModule],
   templateUrl: './create-movement-modal.component.html',
   styleUrl: './create-movement-modal.component.scss'
 })

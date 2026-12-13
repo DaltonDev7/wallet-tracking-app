@@ -1,15 +1,19 @@
-import { Component, effect, inject, OnInit, Signal, signal } from '@angular/core';
+import { Component, effect, inject, OnInit, Signal, signal, computed } from '@angular/core';
 import { Category } from '../../core/interfaces/movements';
 import { CommonModule } from '@angular/common';
 import { AddEditCategoryModalComponent } from '../../modals/add-edit-category-modal/add-edit-category-modal.component';
 import { CategoryService } from '../../core/services/category.service';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ConfirmModalComponent } from '../../modals/confirm-modal/confirm-modal.component';
+import { FormsModule } from '@angular/forms';
+import { IconFieldModule } from 'primeng/iconfield';
+import { InputIconModule } from 'primeng/inputicon';
+import { InputTextModule } from 'primeng/inputtext';
 
 @Component({
   selector: 'app-category',
   standalone: true,
-  imports: [CommonModule, AddEditCategoryModalComponent, ConfirmModalComponent],
+  imports: [CommonModule, AddEditCategoryModalComponent, ConfirmModalComponent, FormsModule, IconFieldModule, InputIconModule, InputTextModule],
   templateUrl: './category.component.html',
   styleUrl: './category.component.scss'
 })
@@ -22,6 +26,7 @@ export class CategoryComponent implements OnInit {
   readonly modalMode = signal<'create' | 'edit'>('create');
   readonly editingCategory = signal<Category | null>(null);
   public categoryPending: Category | null = null;
+  readonly searchTerm = signal('');
 
   constructor() {
 
@@ -29,6 +34,16 @@ export class CategoryComponent implements OnInit {
 
   categories: Signal<Category[]> = toSignal(this.categoriesService.getUserCategories$(), {
     initialValue: [] as Category[],
+  });
+
+  filteredCategories = computed(() => {
+    const term = this.searchTerm().toLowerCase().trim();
+    if (!term) {
+      return this.categories();
+    }
+    return this.categories().filter(category =>
+      category.name.toLowerCase().includes(term)
+    );
   });
 
   ngOnInit(): void {

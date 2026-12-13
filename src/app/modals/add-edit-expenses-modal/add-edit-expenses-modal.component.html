@@ -94,7 +94,7 @@
           <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-xs text-slate-400">
             DOP
           </span>
-          <input formControlName="amount" mask="separator.2" placeholder="0.00"
+          <input type="text" inputmode="decimal" formControlName="amount" mask="separator.2" placeholder="0.00"
             class="w-full rounded-lg border pl-12 pr-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500"
             [ngClass]="{
               'border-slate-300': !hasError('amount','required') && !hasError('amount','min'),
@@ -115,16 +115,18 @@
         <label class="mb-1 block text-xs font-medium text-slate-600">
           Categoría <span class="text-rose-500">*</span>
         </label>
-        <select formControlName="category" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm
-                   text-slate-700 outline-none ring-1 ring-transparent
-                   focus:border-slate-900 focus:ring-slate-900/5">
-          <option value="" disabled>Selecciona una categoría</option>
-          @for (cat of categoryList; track cat.value) {
-          <option [value]="cat.value">
-            {{ cat.label }}
-          </option>
-          }
-        </select>
+        <p-select
+          formControlName="category"
+          [options]="categoryList"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Selecciona una categoría"
+          [filter]="true"
+          filterPlaceholder="Buscar categoría..."
+          [showClear]="true"
+          styleClass="w-full"
+          appendTo="body">
+        </p-select>
         @if (form.get('category')?.invalid && form.get('category')?.touched) {
         <p class="mt-1 text-[11px] text-red-500">
           Selecciona una categoría.

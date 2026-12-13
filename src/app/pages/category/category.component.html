@@ -18,11 +18,28 @@
     </button>
   </div>
 
+  <div class="mb-4">
+    <p-iconfield iconPosition="left" class="w-full max-w-sm">
+      <p-inputicon styleClass="pi pi-search" />
+      <input
+        pInputText
+        type="text"
+        class="w-full"
+        placeholder="Filtrar categorías por nombre"
+        [(ngModel)]="searchTerm"
+        (input)="searchTerm.set($any($event.target).value)" />
+    </p-iconfield>
+  </div>
+
   <div class="rounded-xl border border-slate-200 bg-white">
-    @if (categories().length === 0) {
+    @if (filteredCategories().length === 0 && categories().length === 0) {
       <div class="p-4 text-xs text-slate-500">
         Aun no tienes categorias. Crea la primera con el boton
         <span class="font-medium text-slate-800">"Nueva categoria"</span>.
+      </div>
+    } @else if (filteredCategories().length === 0 && categories().length > 0) {
+      <div class="p-4 text-xs text-slate-500">
+        No se encontraron categorías que coincidan con tu búsqueda.
       </div>
     } @else {
       <div class="overflow-x-auto">
@@ -42,7 +59,7 @@
           </thead>
 
           <tbody class="divide-y divide-slate-100">
-            @for (category of categories(); track category.id) {
+            @for (category of filteredCategories(); track category.id) {
               <tr class="transition-colors hover:bg-slate-50">
                 <td class="px-4 py-3 align-middle text-slate-700" data-label="Nombre">
                   <div class="font-medium">
