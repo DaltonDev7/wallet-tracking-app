@@ -5,17 +5,6 @@ import { redirectIfAuthenticatedGuard } from './core/guards/redirect-if-authenti
 
 export const routes: Routes = [
     {
-        path: routesEnum.analytics,
-        canActivate: [authGuard],
-        loadComponent: () => import('./pages/home/home.component').then((m) => m.HomeComponent),
-        children: [
-            {
-                path: '',
-                loadComponent: () => import('./pages/analytics/analytics.component').then((m) => m.AnalyticsComponent)
-            }
-        ]
-    },
-    {
         path:'',
         canActivate: [authGuard],
         loadComponent: () => import('./pages/home/home.component').then((m) => m.HomeComponent),

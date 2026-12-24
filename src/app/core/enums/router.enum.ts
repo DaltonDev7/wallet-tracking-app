@@ -6,4 +6,5 @@ export enum routesEnum{
     expenses = "expenses",
     analytics = "analytics",
     capital = "capital-overview",
+    compare = "compare",
 }

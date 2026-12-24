@@ -1,64 +1,45 @@
-import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterModule } from '@angular/router';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { User } from 'firebase/auth';
-import { MenuItem } from 'primeng/api';
 import { AvatarModule } from 'primeng/avatar';
-import { ButtonModule } from 'primeng/button';
-import { MenuModule } from 'primeng/menu';
+import { DrawerModule } from 'primeng/drawer';
 
 import { AuthService } from '../../core/services/auth.service';
+import { ThemeService } from '../../core/services/theme.service';
 import { routesEnum } from '../../core/enums/router.enum';
 
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports: [RouterModule, AvatarModule, ButtonModule, MenuModule],
+  imports: [NgTemplateOutlet, RouterModule, AvatarModule, DrawerModule],
   templateUrl: './navbar.component.html',
   styleUrl: './navbar.component.scss'
 })
-export class NavbarComponent implements OnInit {
+export class NavbarComponent {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
-  private readonly destroyRef = inject(DestroyRef);
 
-  readonly user = signal<User | null>(null);
+  readonly theme = inject(ThemeService);
+  readonly user = toSignal(this.authService.user$);
   readonly isMenuOpen = signal(false);
 
   readonly navItems = [
-    { label: 'Inicio', route: '/' },
-    { label: 'Analitica', route: `/${routesEnum.analytics}` },
-    { label: 'Capital acumulado', route: `/${routesEnum.capital}` },
-    { label: 'Ingresos', route: `/${routesEnum.income}` },
-    { label: 'Gastos', route: `/${routesEnum.expenses}` },
-    { label: 'Categorias', route: `/${routesEnum.category}` }
+    { label: 'Inicio', icon: 'pi pi-home', route: '/' },
+    { label: 'Ingresos', icon: 'pi pi-arrow-down-left', route: `/${routesEnum.income}` },
+    { label: 'Gastos', icon: 'pi pi-arrow-up-right', route: `/${routesEnum.expenses}` },
+    { label: 'Analítica', icon: 'pi pi-chart-bar', route: `/${routesEnum.analytics}` },
+    { label: 'Comparar meses', icon: 'pi pi-arrow-right-arrow-left', route: `/${routesEnum.compare}` },
+    { label: 'Capital acumulado', icon: 'pi pi-chart-line', route: `/${routesEnum.capital}` },
+    { label: 'Categorías', icon: 'pi pi-tags', route: `/${routesEnum.category}` }
   ];
 
-  readonly userMenuItems: MenuItem[] = [
-    {
-      label: 'Cerrar sesion',
-      icon: 'pi pi-sign-out',
-      command: () => void this.onLogout()
-    }
-  ];
-
-  ngOnInit(): void {
-    this.authService.user$
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((user) => {
-        this.user.set(user);
-      });
-  }
+  /** Los que caben en la barra inferior del celular; el resto está en el menú. */
+  readonly quickItems = this.navItems.slice(0, 4);
 
   get userInitial(): string {
-    const displayName = this.user()?.displayName?.trim();
-    const email = this.user()?.email?.trim();
-
-    return (displayName?.[0] ?? email?.[0] ?? 'U').toUpperCase();
-  }
-
-  toggleMenu(): void {
-    this.isMenuOpen.update((open) => !open);
+    const user = this.user();
+    return (user?.displayName?.trim()[0] ?? user?.email?.trim()[0] ?? 'U').toUpperCase();
   }
 
   closeMenu(): void {

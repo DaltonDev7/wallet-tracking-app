@@ -1,87 +1,101 @@
-<aside class="w-full border-b border-surface-200 bg-white lg:min-h-screen lg:w-72 lg:border-b-0 lg:border-r">
-  <div class="flex items-center justify-between px-4 py-4 lg:px-5">
-    <a routerLink="/" class="flex items-center gap-3" (click)="closeMenu()">
-      <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary text-sm font-semibold text-primary-contrast shadow-lg">
-        WT
-      </div>
-      <div>
-        <p class="text-sm font-semibold text-color-emphasis">Wallet Tracking</p>
-        <p class="text-xs text-muted-color">Panel financiero</p>
-      </div>
-    </a>
+<ng-template #brand>
+  <a routerLink="/" class="flex items-center gap-3" (click)="closeMenu()">
+    <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-900 text-white">
+      <i class="pi pi-wallet"></i>
+    </span>
+    <span class="text-base font-semibold text-ink">Wallet Tracking</span>
+  </a>
+</ng-template>
+
+<ng-template #menu>
+  <nav class="flex flex-1 flex-col gap-1" aria-label="Menú principal">
+    @for (item of navItems; track item.route) {
+      <a
+        [routerLink]="item.route"
+        routerLinkActive="bg-primary/10 !text-primary"
+        ariaCurrentWhenActive="page"
+        [routerLinkActiveOptions]="{ exact: true }"
+        (click)="closeMenu()"
+        class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium text-soft transition-colors hover:bg-subtle hover:text-ink">
+        <i [class]="item.icon"></i>
+        {{ item.label }}
+      </a>
+    }
+  </nav>
+
+  <div class="mt-6 flex flex-col gap-1 border-t border-line pt-4">
+    <button
+      type="button"
+      (click)="theme.toggle()"
+      class="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 text-sm font-medium text-soft transition-colors hover:bg-subtle hover:text-ink">
+      <i [class]="theme.isDark() ? 'pi pi-sun' : 'pi pi-moon'"></i>
+      {{ theme.isDark() ? 'Modo claro' : 'Modo oscuro' }}
+    </button>
 
     <button
-      pButton
       type="button"
-      severity="secondary"
-      variant="text"
-      icon="pi pi-bars"
-      class="lg:hidden"
-      (click)="toggleMenu()"
-      [attr.aria-expanded]="isMenuOpen()"
-      aria-label="Abrir menu lateral"></button>
-  </div>
+      (click)="onLogout()"
+      class="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 text-sm font-medium text-soft transition-colors hover:bg-expense/10 hover:text-expense">
+      <i class="pi pi-sign-out"></i>
+      Cerrar sesión
+    </button>
 
-  <div class="hidden px-4 pb-5 lg:block">
-    <div class="mb-4 rounded-2xl border border-surface-200 bg-surface-50 p-3">
-      <div class="flex items-center gap-3">
-        @if (user()?.photoURL) {
-          <img [src]="user()?.photoURL" class="h-10 w-10 rounded-full object-cover" alt="Avatar del usuario" />
-        } @else {
-          <p-avatar [label]="userInitial" shape="circle" styleClass="bg-primary text-primary-contrast" />
-        }
-        <div class="min-w-0">
-          <p class="truncate text-sm font-medium text-color-emphasis">{{ user()?.displayName || 'Usuario' }}</p>
-          <p class="truncate text-xs text-muted-color">{{ user()?.email || 'Cuenta activa' }}</p>
-        </div>
-      </div>
-    </div>
-
-    <nav class="flex flex-col gap-2">
-      @for (item of navItems; track item.route) {
-        <a
-          [routerLink]="item.route"
-          routerLinkActive="bg-primary-50 text-primary-700"
-          [routerLinkActiveOptions]="{ exact: item.route === '/' }"
-          class="rounded-xl px-3 py-2 text-sm font-medium text-surface-700 transition hover:bg-surface-100 hover:text-color-emphasis">
-          {{ item.label }}
-        </a>
+    <div class="mt-3 flex items-center gap-3 px-3">
+      @if (user()?.photoURL) {
+        <img [src]="user()?.photoURL" class="h-9 w-9 rounded-full object-cover" alt="" referrerpolicy="no-referrer" />
+      } @else {
+        <p-avatar [label]="userInitial" shape="circle" />
       }
-    </nav>
-
-    <button
-      pButton
-      type="button"
-      severity="danger"
-      variant="outlined"
-      label="Cerrar sesion"
-      icon="pi pi-sign-out"
-      class="mt-5 w-full"
-      (click)="onLogout()"></button>
-  </div>
-
-  @if (isMenuOpen()) {
-    <div class="border-t border-surface-200 px-4 pb-5 lg:hidden">
-      <nav class="mt-4 flex flex-col gap-2">
-        @for (item of navItems; track item.route) {
-          <a
-            [routerLink]="item.route"
-            (click)="closeMenu()"
-            class="rounded-xl px-3 py-2 text-sm font-medium text-surface-700 transition hover:bg-surface-100 hover:text-color-emphasis">
-            {{ item.label }}
-          </a>
-        }
-      </nav>
-
-      <button
-        pButton
-        type="button"
-        severity="danger"
-        variant="outlined"
-        label="Cerrar sesion"
-        icon="pi pi-sign-out"
-        class="mt-4 w-full"
-        (click)="onLogout()"></button>
+      <div class="min-w-0">
+        <p class="truncate text-sm font-medium text-ink">{{ user()?.displayName || 'Usuario' }}</p>
+        <p class="truncate text-xs text-soft">{{ user()?.email || 'Cuenta activa' }}</p>
+      </div>
     </div>
-  }
+  </div>
+</ng-template>
+
+<!-- Escritorio: barra lateral fija -->
+<aside class="sticky top-0 hidden h-screen w-64 flex-col overflow-y-auto border-r border-line bg-card px-4 py-5 lg:flex">
+  <div class="mb-8 px-2"><ng-container [ngTemplateOutlet]="brand" /></div>
+  <ng-container [ngTemplateOutlet]="menu" />
 </aside>
+
+<!-- Celular y tablet: barra superior + accesos inferiores -->
+<header class="fixed inset-x-0 top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-card px-4 lg:hidden">
+  <ng-container [ngTemplateOutlet]="brand" />
+  <button
+    type="button"
+    (click)="theme.toggle()"
+    class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-soft hover:bg-subtle"
+    [attr.aria-label]="theme.isDark() ? 'Activar modo claro' : 'Activar modo oscuro'">
+    <i [class]="theme.isDark() ? 'pi pi-sun' : 'pi pi-moon'"></i>
+  </button>
+</header>
+
+<nav
+  class="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-card pb-[env(safe-area-inset-bottom)] lg:hidden"
+  aria-label="Accesos rápidos">
+  @for (item of quickItems; track item.route) {
+    <a
+      [routerLink]="item.route"
+      routerLinkActive="!text-primary"
+      ariaCurrentWhenActive="page"
+      [routerLinkActiveOptions]="{ exact: true }"
+      class="flex h-16 flex-col items-center justify-center gap-1 text-xs font-medium text-soft">
+      <i [class]="item.icon"></i>
+      {{ item.label }}
+    </a>
+  }
+  <button
+    type="button"
+    (click)="isMenuOpen.set(true)"
+    [attr.aria-expanded]="isMenuOpen()"
+    class="flex h-16 cursor-pointer flex-col items-center justify-center gap-1 text-xs font-medium text-soft">
+    <i class="pi pi-bars"></i>
+    Menú
+  </button>
+</nav>
+
+<p-drawer [(visible)]="isMenuOpen" position="right" header="Menú" [style]="{ width: 'min(85vw, 20rem)' }">
+  <div class="flex min-h-full flex-col"><ng-container [ngTemplateOutlet]="menu" /></div>
+</p-drawer>

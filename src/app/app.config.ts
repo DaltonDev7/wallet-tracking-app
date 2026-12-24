@@ -11,6 +11,7 @@ import { provideFirestore, getFirestore } from '@angular/fire/firestore';
 
 import { routes } from './app.routes';
 import { firebaseConfig } from './db/config.db';
+import { primengEs } from './core/theme/primeng-es';
 import { WalletTheme } from './core/theme/wallet-theme';
 
 export const appConfig: ApplicationConfig = {
@@ -26,10 +27,11 @@ export const appConfig: ApplicationConfig = {
     ),
     provideEnvironmentNgxMask(),
     providePrimeNG({
+      translation: primengEs,
       theme: {
         preset: WalletTheme,
         options: {
-          darkModeSelector: false,
+          darkModeSelector: '.app-dark',
           cssLayer: { name: 'primeng', order: 'theme, base, primeng' }
         }
       }

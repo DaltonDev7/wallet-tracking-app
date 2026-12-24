@@ -26,4 +26,8 @@ export const routes: Routes = [
         path: routesEnum.capital,
         loadComponent: () => import('../capital-overview/capital-overview.component').then((m) => m.CapitalOverviewComponent)
     },
+    {
+        path: routesEnum.compare,
+        loadComponent: () => import('../compare/compare.component').then((m) => m.CompareComponent)
+    },
 ];

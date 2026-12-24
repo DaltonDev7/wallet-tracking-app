@@ -143,9 +143,7 @@ export class AddEditExpensesModalComponent implements OnInit, OnChanges {
 
     let str = String(raw).trim();
 
-    // Si estás usando ngx-mask con separator.2 y estilo "1,000.00" o "1.000,00",
-    // limpia separadores de miles y normaliza el decimal.
-    str = str.replace(/\./g, ''); // quita puntos (miles)
+    // ngx-mask ya entrega el valor sin separador de miles y con punto decimal
     str = str.replace(',', '.');  // coma -> punto decimal
 
     const num = Number(str);

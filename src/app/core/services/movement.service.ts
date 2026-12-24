@@ -14,7 +14,7 @@ import {
 } from '@angular/fire/firestore';
 import { Auth, authState } from '@angular/fire/auth';
 
-import { Observable, map, filter, switchMap, of } from 'rxjs';
+import { Observable, map, filter, switchMap } from 'rxjs';
 import { Movement, MovementCreateInput, MovementUpdateInput } from '../interfaces/movements';
 
 
@@ -98,52 +98,42 @@ export class MovementsService {
     return collection(this.firestore, 'users', userId, 'movements') as CollectionReference;
   }
 
-  /** Movimientos del usuario para un mes/año específicos */
+  /** Movimientos del usuario para un mes 'YYYY-MM' */
   getUserMovementsByMonth$(monthKey: string): Observable<Movement[]> {
-  // monthKey viene como 'YYYY-MM' desde el <input type="month">
-  if (!monthKey) {
-    return of([]); // necesitas importar of desde 'rxjs'
+    return this.getUserMovementsByRange$(monthKey, monthKey);
   }
 
-  const [yearStr, monthStr] = monthKey.split('-'); // '2025-11' -> ['2025','11']
-  const year = Number(yearStr);
-  const month = Number(monthStr); // 1–12
+  /** Trae varios meses en una sola consulta (meses 'YYYY-MM', ambos incluidos) */
+  getUserMovementsByRange$(startMonth: string, endMonth: string): Observable<Movement[]> {
+    const start = `${startMonth}-01`;
+    const end = `${endMonth}-31`;
 
-  const monthStrPadded = String(month).padStart(2, '0');
-  const start = `${year}-${monthStrPadded}-01`; // inclusive
-
-  const nextMonth = month === 12 ? 1 : month + 1;
-  const nextYear = month === 12 ? year + 1 : year;
-  const nextMonthStr = String(nextMonth).padStart(2, '0');
-  const end = `${nextYear}-${nextMonthStr}-01`; // exclusivo
-
-  return authState(this.auth).pipe(
-    filter((user): user is NonNullable<typeof user> => !!user),
-    switchMap((user) => {
-      const colRef = this.movementsCollection(user.uid);
-      const qRef = query(
-        colRef,
-        where('date', '>=', start),
-        where('date', '<', end),
-        orderBy('date', 'desc')
-      );
-      return collectionData(qRef, { idField: 'id' }) as Observable<any[]>;
-    }),
-    map(
-      (docs) =>
-        docs.map(
-          (d) =>
-            ({
-              id: d.id,
-              type: d.type,
-              amount: d.amount,
-              date: d.date,
-              categoryId: d.categoryId,
-              description: d.description,
-            }) as Movement
-        ) as Movement[]
-    )
-  );
-}
-
+    return authState(this.auth).pipe(
+      filter((user): user is NonNullable<typeof user> => !!user),
+      switchMap((user) => {
+        const colRef = this.movementsCollection(user.uid);
+        const qRef = query(
+          colRef,
+          where('date', '>=', start),
+          where('date', '<=', end),
+          orderBy('date', 'desc')
+        );
+        return collectionData(qRef, { idField: 'id' }) as Observable<any[]>;
+      }),
+      map(
+        (docs) =>
+          docs.map(
+            (d) =>
+              ({
+                id: d.id,
+                type: d.type,
+                amount: d.amount,
+                date: d.date,
+                categoryId: d.categoryId,
+                description: d.description,
+              }) as Movement
+          ) as Movement[]
+      )
+    );
+  }
 }

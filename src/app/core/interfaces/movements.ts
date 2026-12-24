@@ -84,14 +84,7 @@ export interface FixedIncome {
 }
 
 export interface MonthlyLedger {
-  id?: string;
   monthKey: string; // YYYY-MM
-  monthIncome: number;
-  monthExpense: number;
-  monthRemainder: number;
-  accumulatedCapital: number;
-  accumulatedExpense: number;
-  updatedAt?: Date;
+  income: number;
+  expense: number;
 }
-
-

@@ -30,6 +30,11 @@ export class ExpensesService {
 
 
   getUserFixedExpensesByMonth$(monthKey: string): Observable<FixedExpense[]> {
+    return this.getUserFixedExpensesByRange$(monthKey, monthKey);
+  }
+
+  /** Trae varios meses en una sola consulta (meses 'YYYY-MM', ambos incluidos) */
+  getUserFixedExpensesByRange$(startMonth: string, endMonth: string): Observable<FixedExpense[]> {
     // monthKey viene en formato 'YYYY-MM' desde el <input type="month">
     return authState(this.auth).pipe(
       filter((user): user is NonNullable<typeof user> => !!user),
@@ -38,7 +43,8 @@ export class ExpensesService {
 
         const qRef = query(
           colRef,
-          where('startDate', '==', monthKey),
+          where('startDate', '>=', startMonth),
+          where('startDate', '<=', `${endMonth}-31`),
           orderBy('startDate', 'asc')      // requerido cuando usas rango en startDate
         );
 

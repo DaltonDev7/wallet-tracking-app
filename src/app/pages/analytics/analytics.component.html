@@ -1,116 +1,185 @@
-<section class="page-shell flex flex-col gap-6">
-  <section class="section-card overflow-hidden">
-    <div class="flex flex-col gap-4 px-6 py-6 lg:flex-row lg:items-end lg:justify-between">
-      <div>
-        <h1 class="text-3xl font-semibold text-color-emphasis">Analítica financiera</h1>
-        <p class="mt-2 text-sm text-muted-color">
-          Vista dedicada para entender tendencias, estructura de gastos y categorías que más impactan tu balance.
-        </p>
-      </div>
+<div class="page-shell flex flex-col gap-5">
+  <header class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold text-ink">Analítica</h1>
+      <p class="mt-1 text-sm text-soft">Cómo se mueven tus ingresos y gastos en el tiempo.</p>
+    </div>
 
-      <div class="grid w-full gap-3 sm:grid-cols-2 lg:w-[32rem]">
+    <div class="flex w-full flex-col gap-3 sm:flex-row lg:w-auto">
+      <p-select
+        [options]="periodOptions"
+        optionLabel="label"
+        optionValue="value"
+        [ngModel]="period()"
+        (ngModelChange)="onPeriodChange($event)"
+        scrollHeight="20rem"
+        appendTo="body"
+        ariaLabel="Período"
+        styleClass="w-full sm:w-56" />
+
+      @if (period() === 'custom') {
         <p-datepicker
-          [(ngModel)]="selectedMonthDate"
-          (ngModelChange)="onFiltersChange()"
+          [ngModel]="customRange()"
+          (ngModelChange)="onCustomRangeChange($event)"
+          selectionMode="range"
           view="month"
-          dateFormat="MM yy"
+          dateFormat="M yy"
+          [maxDate]="today"
           [readonlyInput]="true"
           [showIcon]="true"
           appendTo="body"
-          styleClass="w-full"
+          ariaLabel="Primer y último mes"
+          placeholder="Primer y último mes"
+          styleClass="w-full sm:w-64"
           inputStyleClass="w-full" />
-
-        <p-select
-          [options]="monthWindowOptions"
-          optionLabel="label"
-          optionValue="value"
-          [(ngModel)]="monthWindow"
-          (ngModelChange)="onFiltersChange()"
-          appendTo="body"
-          styleClass="w-full" />
-      </div>
+      }
     </div>
-  </section>
+  </header>
 
-  <section class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-    <p-card styleClass="h-full rounded-[1.25rem] border border-surface-200 shadow-none">
-      <ng-template pTemplate="content">
-        <p class="text-sm text-muted-color">Ingresos del período</p>
-        <p class="mt-3 text-3xl font-semibold text-emerald-600">
-          {{ periodIncomeTotal | currency:'DOP':'symbol-narrow':'1.0-0' }}
-        </p>
-      </ng-template>
-    </p-card>
-
-    <p-card styleClass="h-full rounded-[1.25rem] border border-surface-200 shadow-none">
-      <ng-template pTemplate="content">
-        <p class="text-sm text-muted-color">Gastos del período</p>
-        <p class="mt-3 text-3xl font-semibold text-rose-600">
-          {{ periodExpenseTotal | currency:'DOP':'symbol-narrow':'1.0-0' }}
-        </p>
-      </ng-template>
-    </p-card>
-
-    <p-card styleClass="h-full rounded-[1.25rem] border border-surface-200 shadow-none">
-      <ng-template pTemplate="content">
-        <p class="text-sm text-muted-color">Balance neto</p>
-        <p class="mt-3 text-3xl font-semibold" [class.text-emerald-700]="periodNet >= 0" [class.text-rose-700]="periodNet < 0">
-          {{ periodNet | currency:'DOP':'symbol-narrow':'1.0-0' }}
-        </p>
-      </ng-template>
-    </p-card>
-
-    <p-card styleClass="h-full rounded-[1.25rem] border border-surface-200 shadow-none">
-      <ng-template pTemplate="content">
-        <p class="text-sm text-muted-color">Tasa de ahorro</p>
-        <p class="mt-3 text-3xl font-semibold" [class.text-emerald-700]="savingRate >= 0" [class.text-rose-700]="savingRate < 0">
-          {{ savingRate | number:'1.0-1' }}%
-        </p>
-      </ng-template>
-    </p-card>
-  </section>
-
-  <section class="grid gap-6 xl:grid-cols-2">
-    <p-card styleClass="rounded-[1.5rem] border border-surface-200 shadow-none">
-      <ng-template pTemplate="content">
-        <h2 class="text-lg font-semibold text-color-emphasis">Tendencia mensual</h2>
-        <p class="mt-1 text-sm text-muted-color">Comparación entre ingresos, gastos y balance neto mes a mes.</p>
-        <div class="mt-5 h-[20rem]">
-          <p-chart type="line" [data]="trendLineData" [options]="trendLineOptions" class="block h-full" />
+  @if (loadError()) {
+    <p role="alert" class="section-card px-5 py-4 text-sm text-expense">
+      No pudimos cargar tus datos. Revisa tu conexión y recarga la página.
+    </p>
+  } @else if (!data()) {
+    <section class="grid grid-cols-2 gap-4 xl:grid-cols-4" aria-busy="true" aria-label="Cargando">
+      @for (card of [1, 2, 3, 4]; track card) {
+        <div class="section-card p-5">
+          <p-skeleton width="60%" />
+          <p-skeleton width="80%" height="1.75rem" styleClass="mt-3" />
         </div>
-      </ng-template>
-    </p-card>
-
-    <p-card styleClass="rounded-[1.5rem] border border-surface-200 shadow-none">
-      <ng-template pTemplate="content">
-        <h2 class="text-lg font-semibold text-color-emphasis">Estructura fijo vs variable</h2>
-        <p class="mt-1 text-sm text-muted-color">Qué proporción de tus ingresos y gastos depende de rubros fijos o variables.</p>
-        <div class="mt-5 h-[20rem]">
-          <p-chart type="bar" [data]="fixedVsVariableData" [options]="fixedVsVariableOptions" class="block h-full" />
+      }
+    </section>
+    <section class="grid gap-5 xl:grid-cols-2">
+      @for (card of [1, 2]; track card) {
+        <div class="section-card p-6">
+          <p-skeleton width="40%" height="1.5rem" />
+          <p-skeleton height="20rem" styleClass="mt-6" />
         </div>
-      </ng-template>
-    </p-card>
-  </section>
+      }
+    </section>
+    <div class="section-card p-6"><p-skeleton height="14rem" /></div>
+  } @else {
+    <section class="grid grid-cols-2 gap-4 xl:grid-cols-4">
+      <article class="section-card p-5">
+        <p class="text-sm text-soft">Ingresos</p>
+        <p class="mt-2 text-xl font-semibold tabular-nums text-ink sm:text-2xl">
+          {{ totals().income | currency:'DOP':'symbol-narrow':'1.0-0' }}
+        </p>
+        @if (monthsWithData() > 1) {
+          <p class="mt-1 text-xs text-soft sm:text-sm">
+            {{ totals().income / monthsWithData() | currency:'DOP':'symbol-narrow':'1.0-0' }} al mes
+          </p>
+        }
+      </article>
+      <article class="section-card p-5">
+        <p class="text-sm text-soft">Gastos</p>
+        <p class="mt-2 text-xl font-semibold tabular-nums text-ink sm:text-2xl">
+          {{ totals().expense | currency:'DOP':'symbol-narrow':'1.0-0' }}
+        </p>
+        @if (monthsWithData() > 1) {
+          <p class="mt-1 text-xs text-soft sm:text-sm">
+            {{ totals().expense / monthsWithData() | currency:'DOP':'symbol-narrow':'1.0-0' }} al mes
+          </p>
+        }
+      </article>
+      <article class="section-card p-5">
+        <p class="text-sm text-soft">Balance neto</p>
+        <p class="mt-2 text-xl font-semibold tabular-nums sm:text-2xl" [class]="totals().net >= 0 ? 'text-income' : 'text-expense'">
+          {{ totals().net | currency:'DOP':'symbol-narrow':'1.0-0' }}
+        </p>
+        @if (monthsWithData() > 1) {
+          <p class="mt-1 text-xs text-soft sm:text-sm">
+            {{ totals().net / monthsWithData() | currency:'DOP':'symbol-narrow':'1.0-0' }} al mes
+          </p>
+        }
+      </article>
+      <article class="section-card p-5">
+        <p class="text-sm text-soft">Tasa de ahorro</p>
+        <p class="mt-2 text-xl font-semibold tabular-nums sm:text-2xl" [class]="savingRate() >= 0 ? 'text-income' : 'text-expense'">
+          {{ savingRate() | number:'1.0-1' }}%
+        </p>
+      </article>
+    </section>
 
-  <section class="grid gap-6 xl:grid-cols-2">
-    <p-card styleClass="rounded-[1.5rem] border border-surface-200 shadow-none">
-      <ng-template pTemplate="content">
-        <h2 class="text-lg font-semibold text-color-emphasis">Distribución de gastos por categoría</h2>
-        <p class="mt-1 text-sm text-muted-color">Suma de gastos fijos activos y movimientos variables agrupados por categoría.</p>
-        <div class="mt-5 h-[20rem]">
-          <p-chart type="doughnut" [data]="expenseCategoryDoughnutData" [options]="expenseCategoryOptions" class="block h-full" />
+    <section class="grid gap-5 xl:grid-cols-2">
+      <article class="section-card min-w-0 p-6">
+        <h2 class="text-lg font-semibold text-ink">Tendencia mensual</h2>
+        <p class="mt-1 text-sm text-soft">Ingresos, gastos y balance mes a mes.</p>
+        <div class="mt-5 h-80">
+          <p-chart type="bar" [data]="trendData()" [options]="trendOptions()" ariaLabel="Tendencia mensual" class="block h-full" />
         </div>
-      </ng-template>
-    </p-card>
+      </article>
+      <article class="section-card min-w-0 p-6">
+        <h2 class="text-lg font-semibold text-ink">Gasto por categoría cada mes</h2>
+        <p class="mt-1 text-sm text-soft">Qué categorías hacen subir o bajar tus gastos.</p>
+        <div class="mt-5 h-80">
+          <p-chart type="bar" [data]="categoryTrendData()" [options]="stackedOptions()" ariaLabel="Gasto por categoría cada mes" class="block h-full" />
+        </div>
+      </article>
+    </section>
 
-    <p-card styleClass="rounded-[1.5rem] border border-surface-200 shadow-none">
-      <ng-template pTemplate="content">
-        <h2 class="text-lg font-semibold text-color-emphasis">Top categorías de gasto</h2>
-        <p class="mt-1 text-sm text-muted-color">Ranking de categorías con mayor consumo para enfocar recortes o límites.</p>
-        <div class="mt-5 h-[20rem]">
-          <p-chart type="bar" [data]="topExpenseCategoriesData" [options]="topCategoriesOptions" class="block h-full" />
+    <section class="section-card p-6">
+      <h2 class="text-lg font-semibold text-ink">Gastos por categoría</h2>
+      <p class="mt-1 text-sm text-soft">De mayor a menor, con su parte del total del período.</p>
+
+      <ul class="mt-5 grid gap-x-10 gap-y-4 lg:grid-cols-2">
+        @for (item of categoryBreakdown(); track item.name) {
+          <li class="text-sm">
+            <div class="flex items-baseline gap-3">
+              <span class="min-w-0 flex-1 truncate text-ink">{{ item.name }}</span>
+              <span class="font-medium tabular-nums text-ink">
+                {{ item.amount | currency:'DOP':'symbol-narrow':'1.0-0' }}
+              </span>
+              <span class="w-12 text-right tabular-nums text-soft">{{ item.percent | number:'1.0-1' }}%</span>
+            </div>
+            <div class="mt-2 h-2 overflow-hidden rounded-full bg-subtle">
+              <div class="h-full rounded-full bg-primary" [style.width.%]="item.percent"></div>
+            </div>
+          </li>
+        } @empty {
+          <li class="py-8 text-center text-sm text-soft lg:col-span-2">No hay gastos en este período.</li>
+        }
+      </ul>
+    </section>
+
+    <section class="grid gap-5 xl:grid-cols-2">
+      <article class="section-card min-w-0 p-6">
+        <h2 class="text-lg font-semibold text-ink">Qué días gastas más</h2>
+        <p class="mt-1 text-sm text-soft">Total por día de la semana, sin los gastos fijos.</p>
+        <div class="mt-5 h-72">
+          <p-chart type="bar" [data]="weekdayData()" [options]="weekdayOptions()" ariaLabel="Qué días gastas más" class="block h-full" />
         </div>
-      </ng-template>
-    </p-card>
-  </section>
-</section>
+      </article>
+      <article class="section-card min-w-0 p-6">
+        <h2 class="text-lg font-semibold text-ink">Fijo vs. variable</h2>
+        <p class="mt-1 text-sm text-soft">Qué parte de tu dinero es recurrente.</p>
+        <div class="mt-5 h-72">
+          <p-chart type="bar" [data]="fixedVsVariableData()" [options]="stackedOptions()" ariaLabel="Fijo vs. variable" class="block h-full" />
+        </div>
+      </article>
+    </section>
+
+    <section class="section-card p-6">
+      <h2 class="text-lg font-semibold text-ink">Tus gastos más grandes</h2>
+      <p class="mt-1 text-sm text-soft">Los movimientos de mayor monto del período, sin los gastos fijos.</p>
+
+      <ul class="mt-3 grid gap-x-10 lg:grid-cols-2">
+        @for (item of largestExpenses(); track item.id) {
+          <li class="flex items-center justify-between gap-4 border-b border-line py-3 text-sm">
+            <div class="min-w-0">
+              <p class="truncate font-medium text-ink">{{ item.description || item.categoryName }}</p>
+              <p class="mt-0.5 truncate text-soft">
+                {{ item.date | date:'dd/MM/yyyy' }}@if (item.description) { · {{ item.categoryName }} }
+              </p>
+            </div>
+            <span class="font-medium tabular-nums text-ink">
+              {{ item.amount | currency:'DOP':'symbol-narrow':'1.0-0' }}
+            </span>
+          </li>
+        } @empty {
+          <li class="py-8 text-center text-sm text-soft lg:col-span-2">No hay movimientos de gasto en este período.</li>
+        }
+      </ul>
+    </section>
+  }
+</div>

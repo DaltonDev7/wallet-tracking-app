@@ -1,7 +1,8 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
 
 <head>
+  <meta charset="utf-8" />
   <!-- ========================= -->
   <!-- 🔹 SEO BASIC META TAGS 🔹 -->
   <!-- ========================= -->
@@ -46,6 +47,15 @@
   <!-- ============================= -->
   <link rel="apple-touch-icon" href="assets/favicon.png" />
 
+  <!-- Aplica el tema guardado antes de pintar para evitar parpadeos -->
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('wallet-theme'); } catch (e) {}
+      var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.classList.toggle('app-dark', dark);
+    })();
+  </script>
 </head>
 
 <body>

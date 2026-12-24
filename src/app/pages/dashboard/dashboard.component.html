@@ -1,101 +1,139 @@
-<div class="page-shell flex flex-col gap-6">
-  <section class="section-card overflow-hidden">
-    <div class="flex flex-col gap-5 px-6 py-6 lg:flex-row lg:items-end lg:justify-between">
-      <div class="max-w-2xl">
-        <p class="text-sm font-semibold uppercase tracking-[0.28em] text-primary-500">Resumen mensual</p>
-        <h1 class="mt-2 text-3xl font-semibold text-color-emphasis">Visión financiera del período</h1>
-        <p class="mt-3 text-sm leading-6 text-muted-color">
-          Sigue tus ingresos, gastos y movimientos del mes desde un panel único con foco en decisiones rápidas.
-        </p>
-      </div>
-
-      <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <p-datepicker
-          [(ngModel)]="selectedMonthDate"
-          (ngModelChange)="onPeriodChange($event)"
-          view="month"
-          dateFormat="MM yy"
-          [readonlyInput]="true"
-          [showIcon]="true"
-          appendTo="body"
-          styleClass="w-full sm:w-64"
-          inputStyleClass="w-full" />
-
-        <button
-          pButton
-          type="button"
-          icon="pi pi-plus"
-          label="Nuevo movimiento"
-          (click)="onAddMovement()"></button>
-      </div>
+<div class="page-shell flex flex-col gap-5">
+  <header class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold text-ink">Inicio</h1>
+      <p class="mt-1 text-sm text-soft">Tu dinero este período, de un vistazo.</p>
     </div>
+
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <p-datepicker
+        [ngModel]="selectedMonth()"
+        (ngModelChange)="onPeriodChange($event)"
+        view="month"
+        dateFormat="MM yy"
+        [readonlyInput]="true"
+        [showIcon]="true"
+        appendTo="body"
+        styleClass="w-full sm:w-52"
+        inputStyleClass="w-full" />
+
+      <button pButton type="button" icon="pi pi-plus" label="Nuevo movimiento" (click)="onAddMovement()"></button>
+    </div>
+  </header>
+
+  @if (loadError()) {
+    <p role="alert" class="section-card px-5 py-4 text-sm text-expense">
+      No pudimos cargar tus datos. Revisa tu conexión y recarga la página.
+    </p>
+  }
+
+  <section class="grid grid-cols-2 gap-4 lg:grid-cols-[1.4fr_1fr_1fr]">
+    <article class="rounded-2xl bg-linear-to-br from-blue-950 to-blue-800 p-6 text-white col-span-2 lg:col-span-1">
+      <p class="text-sm text-blue-100">Balance del mes</p>
+      @if (data()) {
+        <p class="mt-2 text-4xl font-semibold tabular-nums">
+          {{ totals().net | currency:'DOP':'symbol-narrow':'1.0-0' }}
+        </p>
+      } @else {
+        <p-skeleton width="12rem" height="2.5rem" styleClass="mt-2 opacity-30" />
+      }
+      <p class="mt-3 text-sm text-blue-100">Lo que te queda después de tus gastos.</p>
+    </article>
+
+    <article class="section-card p-4 sm:p-6">
+      <p class="flex items-center gap-2 text-sm text-soft">
+        <i class="pi pi-arrow-down-left text-income"></i> Ingresos
+      </p>
+      @if (data()) {
+        <p class="mt-3 text-xl font-semibold tabular-nums sm:text-2xl text-ink">
+          {{ totals().income | currency:'DOP':'symbol-narrow':'1.0-0' }}
+        </p>
+      } @else {
+        <p-skeleton width="80%" height="2rem" styleClass="mt-3" />
+      }
+      <p class="mt-2 text-xs text-soft">Fijos y variables</p>
+    </article>
+
+    <article class="section-card p-4 sm:p-6">
+      <p class="flex items-center gap-2 text-sm text-soft">
+        <i class="pi pi-arrow-up-right text-expense"></i> Gastos
+      </p>
+      @if (data()) {
+        <p class="mt-3 text-xl font-semibold tabular-nums sm:text-2xl text-ink">
+          {{ totals().expense | currency:'DOP':'symbol-narrow':'1.0-0' }}
+        </p>
+      } @else {
+        <p-skeleton width="80%" height="2rem" styleClass="mt-3" />
+      }
+      <p class="mt-2 text-xs text-soft">Fijos activos y variables</p>
+    </article>
   </section>
 
-  <section class="grid gap-4 lg:grid-cols-3">
-    <p-card styleClass="h-full rounded-[1.5rem] border border-surface-200 shadow-none">
-      <ng-template pTemplate="content">
-        <p class="text-sm text-muted-color">Ingresos del mes</p>
-        <p class="mt-3 text-3xl font-semibold text-emerald-600">
-          {{ totalIncome | currency:'DOP':'symbol-narrow':'1.0-0' }}
-        </p>
-        <p class="mt-3 text-sm text-muted-color">Incluye ingresos fijos y movimientos variables del período.</p>
-      </ng-template>
-    </p-card>
+  <section class="section-card p-6">
+    <h2 class="text-lg font-semibold text-ink">Distribución de gastos</h2>
+    <p class="mt-1 text-sm text-soft">Gastos fijos activos y movimientos del mes, por categoría.</p>
 
-    <p-card styleClass="h-full rounded-[1.5rem] border border-surface-200 shadow-none">
-      <ng-template pTemplate="content">
-        <p class="text-sm text-muted-color">Gastos del mes</p>
-        <p class="mt-3 text-3xl font-semibold text-rose-600">
-          {{ totalExpense | currency:'DOP':'symbol-narrow':'1.0-0' }}
-        </p>
-        <p class="mt-3 text-sm text-muted-color">Suma de gastos fijos activos y movimientos de gasto.</p>
-      </ng-template>
-    </p-card>
+    @if (!data()) {
+      @if (!loadError()) {
+        <div class="mt-6 grid items-center gap-8 md:grid-cols-[16rem_1fr]">
+          <p-skeleton shape="circle" size="14rem" styleClass="mx-auto" />
+          <div class="flex flex-col gap-4">
+            @for (row of [1, 2, 3, 4]; track row) {
+              <p-skeleton height="1.5rem" />
+            }
+          </div>
+        </div>
+      }
+    } @else if (expenseBreakdown().length) {
+      <div class="mt-6 grid items-center gap-8 md:grid-cols-[16rem_1fr]">
+        <div class="relative mx-auto h-56 w-56">
+          <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+            <span class="text-xs text-soft">Total</span>
+            <span class="text-lg font-semibold tabular-nums text-ink">
+              {{ totals().expense | currency:'DOP':'symbol-narrow':'1.0-0' }}
+            </span>
+          </div>
+          <p-chart
+            type="doughnut"
+            [data]="expenseChartData()"
+            [options]="expenseChartOptions"
+            ariaLabel="Distribución de gastos por categoría"
+            class="block h-full" />
+        </div>
 
-    <p-card styleClass="h-full rounded-[1.5rem] border border-surface-200 shadow-none">
-      <ng-template pTemplate="content">
-        <p class="text-sm text-muted-color">Remanente</p>
-        <p class="mt-3 text-3xl font-semibold" [class.text-emerald-700]="remaining >= 0" [class.text-rose-700]="remaining < 0">
-          {{ remaining | currency:'DOP':'symbol-narrow':'1.0-0' }}
-        </p>
-        <p class="mt-3 text-sm text-muted-color">Balance neto del período seleccionado.</p>
-      </ng-template>
-    </p-card>
+        <ul class="divide-y divide-line">
+          @for (item of expenseBreakdown(); track item.name) {
+            <li class="flex items-center gap-3 py-2.5 text-sm">
+              <span class="h-2.5 w-2.5 shrink-0 rounded-full" [style.background]="item.color"></span>
+              <span class="min-w-0 flex-1 truncate text-ink">{{ item.name }}</span>
+              <span class="font-medium tabular-nums text-ink">
+                {{ item.amount | currency:'DOP':'symbol-narrow':'1.0-0' }}
+              </span>
+              <span class="w-12 text-right tabular-nums text-soft">{{ item.percent | number:'1.0-1' }}%</span>
+            </li>
+          }
+        </ul>
+      </div>
+    } @else {
+      <div class="py-12 text-center text-sm text-soft">
+        <i class="pi pi-chart-pie mb-3 block text-3xl"></i>
+        No hay gastos en este mes.
+      </div>
+    }
   </section>
 
-  <section class="flex flex-col gap-6">
-    <p-card styleClass="rounded-[1.75rem] border border-surface-200 shadow-none">
-      <ng-template pTemplate="content">
-        <div class="mb-5">
-          <h2 class="text-lg font-semibold text-color-emphasis">Distribución de gastos</h2>
-          <p class="mt-1 text-sm text-muted-color">
-            La gráfica combina gastos fijos activos y movimientos variables del período.
-          </p>
-        </div>
+  <section class="section-card overflow-hidden">
+      <div class="flex flex-col gap-4 border-b border-line px-6 py-5 xl:flex-row xl:items-center xl:justify-between">
+        <h2 class="text-lg font-semibold text-ink">Movimientos del mes</h2>
 
-        <div class="h-[18rem] sm:h-[22rem]">
-          <p-chart type="doughnut" [data]="expenseDoughnutData" [options]="expenseDoughnutOptions" class="block h-full" />
-        </div>
-      </ng-template>
-    </p-card>
-
-    <section class="section-card overflow-hidden">
-      <div class="flex flex-col gap-4 border-b border-surface-200 px-6 py-5 xl:flex-row xl:items-center xl:justify-between">
-        <div>
-          <h2 class="text-lg font-semibold text-color-emphasis">Movimientos del mes</h2>
-          <p class="mt-1 text-sm text-muted-color">
-            Busca por descripción o categoría para encontrar movimientos rápidamente.
-          </p>
-        </div>
-
-        <div class="grid w-full gap-3 sm:grid-cols-2 xl:w-auto xl:min-w-[34rem]">
+        <div class="grid w-full gap-3 sm:grid-cols-2 xl:w-[34rem]">
           <p-select
-            [options]="categoryFilterOptions"
-            [(ngModel)]="selectedCategoryFilter"
-            (ngModelChange)="onCategoryFilterChange()"
+            [options]="categoryFilterOptions()"
+            [ngModel]="selectedCategoryFilter()"
+            (ngModelChange)="onCategoryFilterChange($event)"
             optionLabel="label"
             optionValue="value"
-            placeholder="Filtrar por categoría"
+            placeholder="Todas las categorías"
             [filter]="true"
             filterPlaceholder="Buscar categoría..."
             [showClear]="true"
@@ -108,49 +146,51 @@
               pInputText
               type="text"
               class="w-full"
-              placeholder="Filtrar por descripción"
-              [(ngModel)]="searchTerm"
-              (input)="onSearchChange()" />
+              placeholder="Buscar movimiento"
+              [ngModel]="searchTerm()"
+              (ngModelChange)="onSearchChange($event)" />
           </p-iconfield>
         </div>
       </div>
 
       <div class="overflow-x-auto">
-        <table class="responsive-table w-full min-w-[760px] divide-y divide-surface-200 text-sm">
-          <thead class="bg-surface-50">
+        <table class="responsive-table w-full min-w-[760px] divide-y divide-line text-sm">
+          <thead class="bg-subtle">
             <tr>
-              <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-[0.22em] text-muted-color">Tipo</th>
-              <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-[0.22em] text-muted-color">Categoría</th>
-              <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-[0.22em] text-muted-color">Descripción</th>
-              <th class="px-6 py-3 text-right text-xs font-semibold uppercase tracking-[0.22em] text-muted-color">Monto</th>
-              <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-[0.22em] text-muted-color">Fecha</th>
-              <th class="px-6 py-3 text-right text-xs font-semibold uppercase tracking-[0.22em] text-muted-color">Acciones</th>
+              <th class="px-6 py-3 text-left text-xs font-semibold text-soft">Tipo</th>
+              <th class="px-6 py-3 text-left text-xs font-semibold text-soft">Categoría</th>
+              <th class="px-6 py-3 text-left text-xs font-semibold text-soft">Descripción</th>
+              <th class="px-6 py-3 text-right text-xs font-semibold text-soft">Monto</th>
+              <th class="px-6 py-3 text-left text-xs font-semibold text-soft">Fecha</th>
+              <th class="px-6 py-3 text-right text-xs font-semibold text-soft">Acciones</th>
             </tr>
           </thead>
 
-          <tbody class="divide-y divide-surface-100">
-            @for (movement of pagedMovements; track movement.id) {
-              <tr class="transition hover:bg-surface-50/80">
-                <td class="px-6 py-4" data-label="Tipo">
-                  <p-tag
-                    [severity]="movement.type === 'income' ? 'success' : 'danger'"
-                    [value]="movement.type === 'income' ? 'Ingreso' : 'Gasto'" />
+          <tbody class="divide-y divide-line">
+            @for (movement of pagedMovements(); track movement.id) {
+              <tr class="transition hover:bg-subtle">
+                <td class="px-6 py-2" data-label="Tipo">
+                  <span
+                    class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium"
+                    [class]="movement.type === 'income' ? 'bg-income/10 text-income' : 'bg-expense/10 text-expense'">
+                    {{ movement.type === 'income' ? 'Ingreso' : 'Gasto' }}
+                  </span>
                 </td>
-                <td class="px-6 py-4 font-medium text-color-emphasis" data-label="Categoría">{{ movement.categoryName }}</td>
-                <td class="px-6 py-4 text-muted-color" data-label="Descripción">{{ movement.description || '-' }}</td>
-                <td class="px-6 py-4 text-right font-semibold" data-label="Monto" [class.text-emerald-600]="movement.type === 'income'" [class.text-rose-600]="movement.type === 'expense'">
+                <td class="px-6 py-2 font-medium text-ink" data-label="Categoría">{{ movement.categoryName }}</td>
+                <td class="px-6 py-2 text-soft" data-label="Descripción">{{ movement.description || '-' }}</td>
+                <td class="px-6 py-2 text-right font-semibold" data-label="Monto" [class.text-income]="movement.type === 'income'" [class.text-expense]="movement.type === 'expense'">
                   {{ movement.amount | currency:'DOP':'symbol-narrow':'1.0-0' }}
                 </td>
-                <td class="px-6 py-4 text-muted-color" data-label="Fecha">{{ movement.date | date:'dd/MM/yyyy' }}</td>
-                <td class="px-6 py-4" data-label="Acciones">
+                <td class="px-6 py-2 text-soft" data-label="Fecha">{{ movement.date | date:'dd/MM/yyyy' }}</td>
+                <td class="px-6 py-2" data-label="Acciones">
                   <div class="flex justify-end gap-2">
                     <button
                       pButton
                       type="button"
                       icon="pi pi-pencil"
                       severity="secondary"
-                      variant="outlined"
-                      rounded="true"
+                      [text]="true"
+                      [rounded]="true"
                       (click)="onEditMovement(movement)"
                       aria-label="Editar movimiento"></button>
 
@@ -159,8 +199,8 @@
                       type="button"
                       icon="pi pi-trash"
                       severity="danger"
-                      variant="outlined"
-                      rounded="true"
+                      [text]="true"
+                      [rounded]="true"
                       (click)="onDeleteMovement(movement)"
                       aria-label="Eliminar movimiento"></button>
                   </div>
@@ -168,10 +208,16 @@
               </tr>
             }
 
-            @if (filteredMovements.length === 0) {
+            @if (!data() && !loadError()) {
+              @for (row of [1, 2, 3, 4]; track row) {
+                <tr>
+                  <td colspan="6" class="px-6 py-4"><p-skeleton height="1.5rem" class="w-full" /></td>
+                </tr>
+              }
+            } @else if (filteredMovements().length === 0) {
               <tr>
-                <td colspan="6" class="px-6 py-10 text-center text-sm text-muted-color">
-                  No hay movimientos registrados para este período.
+                <td colspan="6" class="px-6 py-10 text-center text-sm text-soft">
+                  {{ data()?.movements?.length ? 'Ningún movimiento coincide con el filtro.' : 'No hay movimientos registrados para este período.' }}
                 </td>
               </tr>
             }
@@ -179,14 +225,14 @@
         </table>
       </div>
 
-      <div class="flex flex-col gap-3 border-t border-surface-200 px-6 py-4 text-sm text-muted-color sm:flex-row sm:items-center sm:justify-between">
-        @if (filteredMovements.length > 0) {
+      <div class="flex flex-col gap-3 border-t border-line px-6 py-4 text-sm text-soft sm:flex-row sm:items-center sm:justify-between">
+        @if (filteredMovements().length > 0) {
           <span>
-            Mostrando {{ (currentPage - 1) * pageSize + 1 }} - {{ Math.min(currentPage * pageSize, filteredMovements.length) }}
-            de {{ filteredMovements.length }} movimientos
+            Mostrando {{ (currentPage() - 1) * pageSize + 1 }} - {{ (currentPage() - 1) * pageSize + pagedMovements().length }}
+            de {{ filteredMovements().length }} movimientos
           </span>
         } @else {
-          <span>No hay movimientos para paginar.</span>
+          <span></span>
         }
 
         <div class="flex items-center gap-2">
@@ -195,12 +241,12 @@
             type="button"
             label="Anterior"
             severity="secondary"
-            variant="text"
-            [disabled]="currentPage === 1"
-            (click)="prevPage()"></button>
+            [text]="true"
+            [disabled]="currentPage() === 1"
+            (click)="goToPage(currentPage() - 1)"></button>
 
-          <span class="rounded-full bg-surface-100 px-3 py-2 text-xs font-medium text-color-emphasis">
-            Página {{ currentPage }} de {{ totalPages }}
+          <span class="rounded-full bg-subtle px-3 py-2 text-xs font-medium text-ink">
+            Página {{ currentPage() }} de {{ totalPages() }}
           </span>
 
           <button
@@ -208,19 +254,18 @@
             type="button"
             label="Siguiente"
             severity="secondary"
-            variant="text"
-            [disabled]="currentPage === totalPages"
-            (click)="nextPage()"></button>
+            [text]="true"
+            [disabled]="currentPage() === totalPages()"
+            (click)="goToPage(currentPage() + 1)"></button>
         </div>
       </div>
-    </section>
   </section>
 </div>
 
 <app-create-movement-modal
   [open]="isNewMovementOpen()"
   [initialMovement]="editingMovement()"
-  (close)="onCloseMovementModal()"
+  (close)="closeModal()"
   (save)="onSaveMovement($event)"></app-create-movement-modal>
 
 @if (showConfirmDelete) {

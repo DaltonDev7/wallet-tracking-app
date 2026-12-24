@@ -32,6 +32,11 @@ export class IncomesService {
    * monthKey viene en formato 'YYYY-MM' desde el <input type="month">
    */
   getUserFixedIncomesByMonth$(monthKey: string): Observable<FixedIncome[]> {
+    return this.getUserFixedIncomesByRange$(monthKey, monthKey);
+  }
+
+  /** Trae varios meses en una sola consulta (meses 'YYYY-MM', ambos incluidos) */
+  getUserFixedIncomesByRange$(startMonth: string, endMonth: string): Observable<FixedIncome[]> {
 
     return authState(this.auth).pipe(
       filter((user): user is NonNullable<typeof user> => !!user),
@@ -41,7 +46,8 @@ export class IncomesService {
 
         const qRef = query(
           colRef,
-          where('startDate', '==', monthKey),
+          where('startDate', '>=', startMonth),
+          where('startDate', '<=', `${endMonth}-31`),
           orderBy('startDate', 'asc')
         );
 

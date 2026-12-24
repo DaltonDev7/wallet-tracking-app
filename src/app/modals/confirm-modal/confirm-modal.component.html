@@ -11,17 +11,17 @@
     <div class="flex items-center gap-3">
       <div
         class="flex h-10 w-10 items-center justify-center rounded-2xl"
-        [ngClass]="danger ? 'bg-red-100 text-red-600' : 'bg-primary-100 text-primary-700'">
+        [ngClass]="danger ? 'bg-expense/10 text-expense' : 'bg-primary/10 text-primary'">
         <i class="pi" [ngClass]="danger ? 'pi-exclamation-triangle' : 'pi-question-circle'"></i>
       </div>
       <div>
-        <h2 class="text-base font-semibold text-color-emphasis">{{ title }}</h2>
-        <p class="text-sm text-muted-color">Confirma para continuar.</p>
+        <h2 class="text-base font-semibold text-ink">{{ title }}</h2>
+        <p class="text-sm text-soft">Confirma para continuar.</p>
       </div>
     </div>
   </ng-template>
 
-  <p class="m-0 text-sm leading-6 text-muted-color">
+  <p class="m-0 text-sm leading-6 text-soft">
     {{ message }}
   </p>
 
@@ -31,7 +31,7 @@
         pButton
         type="button"
         severity="secondary"
-        variant="text"
+        [text]="true"
         [label]="cancelLabel"
         (click)="onCancel()"></button>
 

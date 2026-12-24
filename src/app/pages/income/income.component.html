@@ -2,16 +2,16 @@
   <!-- Header -->
   <header class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
     <div>
-      <h1 class="text-2xl font-semibold text-slate-800">
+      <h1 class="text-2xl font-semibold text-ink">
         Ingresos fijos
       </h1>
-      <p class="text-sm text-slate-500">
+      <p class="text-sm text-soft">
         Configura tus ingresos recurrentes para conocer tu base mensual.
       </p>
     </div>
 
     <button
-      class="inline-flex w-full items-center justify-center rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 sm:w-auto"
+      class="inline-flex w-full items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-contrast shadow-sm hover:bg-primary-emphasis focus:outline-none focus:ring-2 focus:ring-primary sm:w-auto"
       (click)="onAddFixedIncome()">
       + Nuevo ingreso fijo
     </button>
@@ -19,22 +19,22 @@
 
   <!-- Resumen -->
   <section class="grid gap-4 mb-6 sm:grid-cols-2 lg:grid-cols-3">
-    <article class="rounded-xl bg-white p-4 border border-slate-200 shadow-sm">
-      <p class="text-xs text-slate-500">Ingresos activos</p>
-      <p class="mt-1 text-xl font-semibold text-slate-800">
+    <article class="rounded-xl bg-card p-4 border border-line shadow-sm">
+      <p class="text-xs text-soft">Ingresos activos</p>
+      <p class="mt-1 text-xl font-semibold text-ink">
         {{ activeFixedIncomesCount }}
       </p>
     </article>
 
-    <article class="rounded-xl bg-white p-4 border border-slate-200 shadow-sm">
-      <p class="text-xs text-slate-500">Total mensual estimado</p>
-      <p class="mt-1 text-xl font-semibold text-emerald-600">
-        {{ totalFixedIncomes | currency:'DOP' }}
+    <article class="rounded-xl bg-card p-4 border border-line shadow-sm">
+      <p class="text-xs text-soft">Total mensual estimado</p>
+      <p class="mt-1 text-xl font-semibold text-income">
+        {{ totalFixedIncomes | currency:'DOP':'symbol-narrow' }}
       </p>
     </article>
 
-    <article class="rounded-xl bg-white p-4 border border-slate-200 shadow-sm sm:col-span-2 lg:col-span-1">
-      <p class="text-xs text-slate-500 mb-2">
+    <article class="rounded-xl bg-card p-4 border border-line shadow-sm sm:col-span-2 lg:col-span-1">
+      <p class="text-xs text-soft mb-2">
         Ver ingresos fijos del mes
       </p>
 
@@ -54,57 +54,57 @@
   </section>
 
   <!-- Tabla -->
-  <section class="rounded-xl bg-white border border-slate-200 shadow-sm overflow-hidden">
-    <div class="flex flex-col gap-2 border-b border-slate-100 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-      <h2 class="text-sm font-medium text-slate-700">
+  <section class="rounded-xl bg-card border border-line shadow-sm overflow-hidden">
+    <div class="flex flex-col gap-2 border-b border-line px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+      <h2 class="text-sm font-medium text-ink">
         Lista de ingresos fijos
       </h2>
-      <p class="text-xs text-slate-500">
+      <p class="text-xs text-soft">
         Define aquí tus ingresos recurrentes (sueldo, rentas, dividendos, etc.).
       </p>
     </div>
 
     <div class="overflow-x-auto">
-      <table class="responsive-table w-full min-w-[720px] divide-y divide-slate-100 text-sm">
-        <thead class="bg-slate-50">
+      <table class="responsive-table w-full min-w-[720px] divide-y divide-line text-sm">
+        <thead class="bg-subtle">
           <tr>
-            <th class="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
+            <th class="px-4 py-2 text-left text-xs font-medium text-soft">
               Nombre
             </th>
-            <th class="px-4 py-2 text-right text-xs font-medium text-slate-500 uppercase tracking-wider">
+            <th class="px-4 py-2 text-right text-xs font-medium text-soft">
               Monto
             </th>
-            <th class="px-4 py-2 text-right text-xs font-medium text-slate-500 uppercase tracking-wider">
+            <th class="px-4 py-2 text-right text-xs font-medium text-soft">
               Notas
             </th>
-            <th class="px-4 py-2 text-center text-xs font-medium text-slate-500 uppercase tracking-wider">
+            <th class="px-4 py-2 text-center text-xs font-medium text-soft">
               Estado
             </th>
-            <th class="px-4 py-2 text-right text-xs font-medium text-slate-500 uppercase tracking-wider">
+            <th class="px-4 py-2 text-right text-xs font-medium text-soft">
               Acción
             </th>
           </tr>
         </thead>
 
-        <tbody class="divide-y divide-slate-100">
+        <tbody class="divide-y divide-line">
           @for (income of fixedIncomes; track $index) {
-          <tr class="hover:bg-slate-50 transition-colors">
-            <td class="px-4 py-3 text-slate-700 align-middle" data-label="Nombre">
+          <tr class="hover:bg-subtle transition-colors">
+            <td class="px-4 py-3 text-ink align-middle" data-label="Nombre">
               <div class="font-medium">{{ income.name }}</div>
             </td>
 
-            <td class="px-4 py-3 text-right text-slate-700 align-middle" data-label="Monto">
-              {{ income.amount | currency:'DOP' }}
+            <td class="px-4 py-3 text-right text-ink align-middle" data-label="Monto">
+              {{ income.amount | currency:'DOP':'symbol-narrow' }}
             </td>
 
-            <td class="px-4 py-3 text-right text-slate-700 align-middle" data-label="Notas">
+            <td class="px-4 py-3 text-right text-ink align-middle" data-label="Notas">
               {{ income.notes }}
             </td>
 
             <td class="px-4 py-3 text-center align-middle" data-label="Estado">
               <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium" [ngClass]="income.active
-                  ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100'
-                  : 'bg-slate-100 text-slate-500 ring-1 ring-slate-200'">
+                  ? 'bg-income/10 text-income ring-1 ring-income/20'
+                  : 'bg-subtle text-soft ring-1 ring-line'">
                 <span class="h-1.5 w-1.5 rounded-full"
                   [ngClass]="income.active ? 'bg-emerald-500' : 'bg-slate-400'"></span>
                 {{ income.active ? 'Activo' : 'Inactivo' }}
@@ -115,9 +115,9 @@
               <div class="inline-flex items-center gap-2">
 
 
-                <button class="inline-flex items-center justify-center rounded-full border border-sky-100 bg-sky-50 p-1.5
-             text-sky-700 hover:bg-sky-100 hover:border-sky-200 focus:outline-none focus:ring-2
-             focus:ring-sky-500 focus:ring-offset-1" (click)="onEditFixedIncome(income)" type="button">
+                <button class="inline-flex items-center justify-center rounded-full border border-transparent bg-primary/10 p-1.5
+             text-primary hover:bg-primary/20 hover:border-transparent focus:outline-none focus:ring-2
+             focus:ring-primary " (click)="onEditFixedIncome(income)" type="button">
                   <!-- Icono lápiz (Heroicons outline) -->
                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                     stroke-width="1.5" class="h-4 w-4">
@@ -129,9 +129,9 @@
                 </button>
 
 
-                <button class="inline-flex items-center justify-center rounded-full border border-rose-100 bg-rose-50 p-1.5
-             text-rose-600 hover:bg-rose-100 hover:border-rose-200 focus:outline-none focus:ring-2
-             focus:ring-rose-500 focus:ring-offset-1" (click)="confirmDeleteFixedIncome(income)" type="button">
+                <button class="inline-flex items-center justify-center rounded-full border border-transparent bg-expense/10 p-1.5
+             text-expense hover:bg-expense/20 hover:border-transparent focus:outline-none focus:ring-2
+             focus:ring-primary " (click)="confirmDeleteFixedIncome(income)" type="button">
                   <!-- Icono papelera (Heroicons outline) -->
                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                     stroke-width="1.5" class="h-4 w-4">
@@ -147,10 +147,10 @@
 
           @if (!fixedIncomes || fixedIncomes.length === 0) {
           <tr>
-            <td colspan="5" class="px-4 py-6 text-center text-xs text-slate-400">
+            <td colspan="5" class="px-4 py-6 text-center text-xs text-soft">
               Aún no has configurado ingresos fijos.
               Crea tu primero con el botón
-              <span class="font-medium text-slate-600">“Nuevo ingreso fijo”</span>.
+              <span class="font-medium text-soft">“Nuevo ingreso fijo”</span>.
             </td>
           </tr>
           }

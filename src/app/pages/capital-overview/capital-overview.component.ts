@@ -1,215 +1,170 @@
 import { CommonModule, CurrencyPipe } from '@angular/common';
-import { Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { ChartData, ChartOptions } from 'chart.js';
+import { ChartData } from 'chart.js';
 import { combineLatest } from 'rxjs';
-import { CardModule } from 'primeng/card';
 import { ChartModule } from 'primeng/chart';
 import { SelectModule } from 'primeng/select';
-import { FixedExpense, MonthlyLedger, Movement } from '../../core/interfaces/movements';
+import { SkeletonModule } from 'primeng/skeleton';
+
 import { Combobox } from '../../core/interfaces/combobox';
+import { Category, FixedExpense, FixedIncome, Movement } from '../../core/interfaces/movements';
 import { CategoryService } from '../../core/services/category.service';
 import { ExpensesService } from '../../core/services/expenses.service';
-import { MonthlyLedgerService } from '../../core/services/monthly-ledger.service';
+import { IncomesService } from '../../core/services/incomes.service';
 import { MovementsService } from '../../core/services/movement.service';
+import { ThemeService } from '../../core/services/theme.service';
+import { chartColors, moneyChartOptions } from '../../core/utils/charts';
+import { buildMonthlyLedger, monthLabel } from '../../core/utils/finance';
+
+interface CapitalData {
+  incomes: FixedIncome[];
+  expenses: FixedExpense[];
+  movements: Movement[];
+  categories: Category[];
+}
 
 @Component({
   selector: 'app-capital-overview',
   standalone: true,
-  imports: [CommonModule, FormsModule, CurrencyPipe, CardModule, ChartModule, SelectModule],
+  imports: [CommonModule, FormsModule, CurrencyPipe, ChartModule, SelectModule, SkeletonModule],
   templateUrl: './capital-overview.component.html',
   styleUrl: './capital-overview.component.scss'
 })
-export class CapitalOverviewComponent implements OnInit {
-  private readonly monthlyLedgerService = inject(MonthlyLedgerService);
+export class CapitalOverviewComponent {
   private readonly categoriesService = inject(CategoryService);
+  private readonly incomesService = inject(IncomesService);
   private readonly expensesService = inject(ExpensesService);
   private readonly movementsService = inject(MovementsService);
-  private readonly destroyRef = inject(DestroyRef);
+  private readonly theme = inject(ThemeService);
 
-  public totalAccumulatedCapital = 0;
-  public totalAccumulatedExpense = 0;
-  public totalAccumulatedIncome = 0;
-  public currentMonthRemainder = 0;
-  public averageMonthlyRemainder = 0;
+  /** null mientras carga */
+  readonly data = signal<CapitalData | null>(null);
+  readonly loadError = signal(false);
 
-  public categoryOptions: Combobox<string>[] = [{ label: 'Todas', value: '' }];
-  public yearOptions: Combobox<number | null>[] = [{ label: 'Todos los anos', value: null }];
-  public selectedCategory = '';
-  public selectedYear: number | null = null;
+  readonly selectedYear = signal<number | null>(null);
+  readonly selectedCategory = signal<string | null>(null);
 
-  public capitalTrendData: ChartData<'line'> = { labels: [], datasets: [] };
-  public categoryMonthlyBarsData: ChartData<'bar'> = { labels: [], datasets: [] };
+  // El resumen mensual se calcula aquí con los datos ya cargados, sin guardarlo en Firestore.
+  private readonly ledger = computed(() => {
+    const data = this.data();
+    return data ? buildMonthlyLedger(data.incomes, data.expenses, data.movements) : [];
+  });
 
-  readonly lineOptions: ChartOptions<'line'> = {
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: { legend: { position: 'bottom' } }
-  };
+  private readonly scopedLedger = computed(() => {
+    const year = this.selectedYear();
+    return year == null ? this.ledger() : this.ledger().filter((item) => item.monthKey.startsWith(`${year}-`));
+  });
 
-  readonly barOptions: ChartOptions<'bar'> = {
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: { legend: { display: false } },
-    scales: {
-      y: { beginAtZero: true }
-    }
-  };
+  readonly yearOptions = computed<Combobox<number | null>[]>(() => {
+    const years = [...new Set(this.ledger().map((item) => Number(item.monthKey.slice(0, 4))))].reverse();
+    return [{ label: 'Todos los años', value: null }, ...years.map((year) => ({ label: String(year), value: year }))];
+  });
 
-  private allLedger: MonthlyLedger[] = [];
-  private allMovements: Movement[] = [];
-  private allFixedExpenses: FixedExpense[] = [];
+  readonly categoryOptions = computed<Combobox<string>[]>(() =>
+    (this.data()?.categories ?? [])
+      .filter((item) => item.type === 'expense')
+      .map((item) => ({ label: item.name, value: item.id }))
+  );
 
-  ngOnInit(): void {
-    void this.monthlyLedgerService.syncMonthlyLedgerToCurrent();
+  readonly summary = computed(() => {
+    const months = this.scopedLedger();
+    const income = months.reduce((sum, item) => sum + item.income, 0);
+    const expense = months.reduce((sum, item) => sum + item.expense, 0);
+    const last = months[months.length - 1];
 
-    combineLatest([
-      this.monthlyLedgerService.getMonthlyLedger$(),
-      this.categoriesService.getUserCategories$(),
-      this.movementsService.getUserMovements$(),
-      this.expensesService.getUserFixedExpenses$()
-    ])
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(([ledger, categories, movements, fixedExpenses]) => {
-        this.allLedger = [...ledger].sort((a, b) => a.monthKey.localeCompare(b.monthKey));
-        this.categoryOptions = [
-          { label: 'Todas', value: '' },
-          ...categories.map((item) => ({ label: item.name, value: item.id }))
-        ];
-        this.allMovements = movements;
-        this.allFixedExpenses = fixedExpenses;
+    return {
+      income,
+      expense,
+      capital: income - expense,
+      lastMonth: last ? last.income - last.expense : 0,
+      average: months.length ? (income - expense) / months.length : 0
+    };
+  });
 
-        this.setupYearOptions(this.allLedger);
-        this.rebuildView();
-      });
-  }
+  /** El gráfico por categoría siempre muestra un solo año. */
+  readonly chartYear = computed(() => this.selectedYear() ?? new Date().getFullYear());
 
-  public onFilterChange(): void {
-    this.rebuildView();
-  }
-
-  private rebuildView(): void {
-    const scopedLedger = this.filterLedgerBySelectedYear(this.allLedger);
-    this.buildAccumulatedCards(scopedLedger);
-    this.buildCapitalTrendChart(scopedLedger);
-    this.buildCategoryMonthlyBars();
-  }
-
-  private setupYearOptions(ledger: MonthlyLedger[]): void {
-    const years = Array.from(new Set(ledger.map((item) => Number(item.monthKey.slice(0, 4))))).sort((a, b) => a - b);
-    this.yearOptions = [{ label: 'Todos los anos', value: null }, ...years.map((year) => ({ label: String(year), value: year }))];
-
-    if (this.selectedYear !== null && !years.includes(this.selectedYear)) {
-      this.selectedYear = null;
-    }
-  }
-
-  private filterLedgerBySelectedYear(ledger: MonthlyLedger[]): MonthlyLedger[] {
-    if (this.selectedYear == null) {
-      return ledger;
-    }
-
-    return ledger.filter((item) => Number(item.monthKey.slice(0, 4)) === this.selectedYear);
-  }
-
-  private buildAccumulatedCards(scopedLedger: MonthlyLedger[]): void {
-    if (!scopedLedger.length) {
-      this.totalAccumulatedCapital = 0;
-      this.totalAccumulatedExpense = 0;
-      this.totalAccumulatedIncome = 0;
-      this.currentMonthRemainder = 0;
-      this.averageMonthlyRemainder = 0;
-      return;
-    }
-
-    this.totalAccumulatedCapital = scopedLedger.reduce((sum, item) => sum + item.monthRemainder, 0);
-    this.totalAccumulatedExpense = scopedLedger.reduce((sum, item) => sum + item.monthExpense, 0);
-    this.totalAccumulatedIncome = scopedLedger.reduce((sum, item) => sum + item.monthIncome, 0);
-
-    const latestMonth = scopedLedger[scopedLedger.length - 1];
-    this.currentMonthRemainder = latestMonth.monthRemainder;
-    this.averageMonthlyRemainder = this.totalAccumulatedCapital / scopedLedger.length;
-  }
-
-  private buildCapitalTrendChart(scopedLedger: MonthlyLedger[]): void {
-    const labels = scopedLedger.map((item) => this.monthToLabel(item.monthKey));
-    let runningCapital = 0;
-    let runningExpense = 0;
-
-    const capitalPoints = scopedLedger.map((item) => {
-      runningCapital += item.monthRemainder;
-      return runningCapital;
+  readonly trendData = computed<ChartData<'line'>>(() => {
+    const colors = chartColors(this.theme.isDark());
+    const months = this.scopedLedger();
+    let capital = 0;
+    let expense = 0;
+    const line = (label: string, values: number[], color: string) => ({
+      label,
+      data: values,
+      borderColor: color,
+      backgroundColor: color,
+      borderWidth: 2,
+      pointRadius: months.length > 24 ? 0 : 4,
+      tension: 0.25
     });
 
-    const expensePoints = scopedLedger.map((item) => {
-      runningExpense += item.monthExpense;
-      return runningExpense;
-    });
-
-    this.capitalTrendData = {
-      labels,
+    return {
+      labels: months.map((item) => monthLabel(item.monthKey)),
       datasets: [
-        {
-          label: this.selectedYear == null ? 'Capital acumulado (historico)' : `Capital acumulado ${this.selectedYear}`,
-          data: capitalPoints,
-          borderColor: '#0F766E',
-          backgroundColor: 'rgba(15, 118, 110, 0.2)',
-          tension: 0.25
-        },
-        {
-          label: this.selectedYear == null ? 'Gastos acumulados (historico)' : `Gastos acumulados ${this.selectedYear}`,
-          data: expensePoints,
-          borderColor: '#B91C1C',
-          backgroundColor: 'rgba(185, 28, 28, 0.15)',
-          tension: 0.25
-        }
+        line('Capital acumulado', months.map((item) => (capital += item.income - item.expense)), colors.balance),
+        line('Gastos acumulados', months.map((item) => (expense += item.expense)), colors.expense)
       ]
     };
-  }
+  });
 
-  private buildCategoryMonthlyBars(): void {
-    const chartYear = this.selectedYear ?? this.getLatestYearWithData();
-    const months = Array.from({ length: 12 }, (_, index) => index + 1);
-    const monthTotals = months.map((month) => this.computeExpenseByFilterForMonth(chartYear, month));
+  readonly categoryBarsData = computed<ChartData<'bar'>>(() => {
+    const data = this.data();
+    const year = String(this.chartYear());
+    const category = this.data()?.categories.find((item) => item.id === this.selectedCategory());
+    const matches = (ref: string) => !category || ref === category.id || ref === category.name;
+    const totals = new Array<number>(12).fill(0);
+    const add = (date: string, amount: number) => {
+      if (date.startsWith(`${year}-`)) {
+        totals[Number(date.slice(5, 7)) - 1] += Number(amount ?? 0);
+      }
+    };
 
-    this.categoryMonthlyBarsData = {
+    for (const item of data?.movements ?? []) {
+      if (item.type === 'expense' && matches(item.categoryId)) {
+        add(item.date, item.amount);
+      }
+    }
+    for (const item of data?.expenses ?? []) {
+      if (item.active && matches(item.category)) {
+        add(item.startDate, item.amount);
+      }
+    }
+
+    return {
       labels: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'],
       datasets: [
         {
-          data: monthTotals,
-          backgroundColor: '#EA580C'
+          label: 'Gasto',
+          data: totals,
+          backgroundColor: chartColors(this.theme.isDark()).balance,
+          borderRadius: 4,
+          maxBarThickness: 40
         }
       ]
     };
-  }
+  });
 
-  private getLatestYearWithData(): number {
-    if (!this.allLedger.length) {
-      return new Date().getFullYear();
-    }
+  readonly trendOptions = computed(() => moneyChartOptions(this.theme.isDark(), { legend: true }));
+  readonly barOptions = computed(() => moneyChartOptions(this.theme.isDark()));
 
-    return Number(this.allLedger[this.allLedger.length - 1].monthKey.slice(0, 4));
-  }
-
-  private computeExpenseByFilterForMonth(year: number, month: number): number {
-    const monthKey = `${year}-${String(month).padStart(2, '0')}`;
-
-    const variableExpense = this.allMovements
-      .filter((item) => item.type === 'expense' && item.date.startsWith(monthKey))
-      .filter((item) => !this.selectedCategory || item.categoryId === this.selectedCategory)
-      .reduce((sum, item) => sum + Number(item.amount ?? 0), 0);
-
-    const fixedExpense = this.allFixedExpenses
-      .filter((item) => item.active && item.startDate === monthKey)
-      .filter((item) => !this.selectedCategory || item.category === this.selectedCategory)
-      .reduce((sum, item) => sum + Number(item.amount ?? 0), 0);
-
-    return variableExpense + fixedExpense;
-  }
-
-  private monthToLabel(monthKey: string): string {
-    const [year, month] = monthKey.split('-').map(Number);
-    return new Intl.DateTimeFormat('es-DO', { month: 'short', year: '2-digit' }).format(new Date(year, month - 1, 1));
+  constructor() {
+    combineLatest([
+      this.incomesService.getUserFixedIncomes$(),
+      this.expensesService.getUserFixedExpenses$(),
+      this.movementsService.getUserMovements$(),
+      this.categoriesService.getUserCategories$()
+    ])
+      .pipe(takeUntilDestroyed())
+      .subscribe({
+        next: ([incomes, expenses, movements, categories]) =>
+          this.data.set({ incomes, expenses, movements, categories }),
+        error: (error) => {
+          console.error('Error cargando capital acumulado', error);
+          this.loadError.set(true);
+        }
+      });
   }
 }

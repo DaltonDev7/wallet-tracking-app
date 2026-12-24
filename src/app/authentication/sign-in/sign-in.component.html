@@ -33,35 +33,35 @@
       </div>
     </div>
 
-    <p-card styleClass="mx-auto w-full max-w-xl rounded-[2rem] border border-surface-200/80 shadow-[0_30px_80px_-48px_rgba(15,23,42,0.55)]">
+    <p-card styleClass="mx-auto w-full max-w-xl rounded-[2rem] border border-line shadow-[0_30px_80px_-48px_rgba(15,23,42,0.55)]">
       <ng-template pTemplate="header">
         <div class="flex items-center gap-3 px-8 pt-8 lg:hidden">
           <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary text-sm font-semibold text-primary-contrast shadow-lg">
             WT
           </div>
           <div>
-            <p class="text-sm font-semibold text-color-emphasis">Wallet Tracking</p>
-            <p class="text-xs text-muted-color">Controla tu dinero con visibilidad mensual.</p>
+            <p class="text-sm font-semibold text-ink">Wallet Tracking</p>
+            <p class="text-xs text-soft">Controla tu dinero con visibilidad mensual.</p>
           </div>
         </div>
       </ng-template>
 
       <div class="px-2 pb-2 pt-6 sm:px-4">
         <div class="mb-6">
-          <p class="text-sm font-semibold uppercase tracking-[0.28em] text-primary-500">
+          <p class="text-sm font-semibold uppercase tracking-[0.28em] text-primary">
             Acceso
           </p>
-          <h2 class="mt-2 text-3xl font-semibold text-color-emphasis">
+          <h2 class="mt-2 text-3xl font-semibold text-ink">
             Inicia sesión
           </h2>
-          <p class="mt-2 text-sm leading-6 text-muted-color">
+          <p class="mt-2 text-sm leading-6 text-soft">
             Usa tu correo o entra directamente con Google para comenzar a registrar movimientos.
           </p>
         </div>
 
         <form [formGroup]="form" (ngSubmit)="handleSubmit()" class="flex flex-col gap-5">
           <div class="flex flex-col gap-2">
-            <label for="email" class="text-sm font-medium text-color-emphasis">Correo electrónico</label>
+            <label for="email" class="text-sm font-medium text-ink">Correo electrónico</label>
             <input
               id="email"
               type="email"
@@ -71,12 +71,12 @@
               class="w-full"
               placeholder="tucorreo@ejemplo.com" />
             @if (form.get('email')?.invalid && form.get('email')?.touched) {
-              <small class="text-red-500">Ingresa un correo electrónico válido.</small>
+              <small class="text-expense">Ingresa un correo electrónico válido.</small>
             }
           </div>
 
           <div class="flex flex-col gap-2">
-            <label for="password" class="text-sm font-medium text-color-emphasis">Contraseña</label>
+            <label for="password" class="text-sm font-medium text-ink">Contraseña</label>
             <p-password
               inputId="password"
               formControlName="password"
@@ -85,11 +85,11 @@
               inputStyleClass="w-full"
               styleClass="w-full" />
             @if (form.get('password')?.invalid && form.get('password')?.touched) {
-              <small class="text-red-500">La contraseña debe tener al menos 6 caracteres.</small>
+              <small class="text-expense">La contraseña debe tener al menos 6 caracteres.</small>
             }
           </div>
 
-          <div class="flex flex-col gap-3 text-sm text-muted-color sm:flex-row sm:items-center sm:justify-between">
+          <div class="flex flex-col gap-3 text-sm text-soft sm:flex-row sm:items-center sm:justify-between">
             <label class="flex items-center gap-2">
               <p-checkbox formControlName="rememberMe" [binary]="true" inputId="rememberMe" />
               <span>Recordarme</span>
@@ -100,7 +100,7 @@
               type="button"
               label="Olvidé mi contraseña"
               severity="secondary"
-              variant="text"
+              [text]="true"
               class="justify-start p-0 sm:justify-center"></button>
           </div>
 
@@ -114,7 +114,7 @@
         </form>
 
         <p-divider align="center">
-          <span class="px-2 text-xs uppercase tracking-[0.24em] text-muted-color">
+          <span class="px-2 text-xs uppercase tracking-[0.24em] text-soft">
             o continúa con Google
           </span>
         </p-divider>
@@ -123,7 +123,7 @@
           pButton
           type="button"
           severity="contrast"
-          variant="outlined"
+          [outlined]="true"
           class="w-full"
           (click)="signInWithGoogle()">
           <span class="flex items-center gap-2">
@@ -135,7 +135,7 @@
           </span>
         </button>
 
-        <p class="mt-4 text-center text-xs leading-5 text-muted-color">
+        <p class="mt-4 text-center text-xs leading-5 text-soft">
           Al continuar, podrás crear o acceder a tu espacio personal de finanzas en segundos.
         </p>
       </div>

@@ -51,6 +51,7 @@ export class ExpensesComponent implements OnInit {
       .subscribe(categories => {
         this.categoriesMap = categories.reduce((acc, c) => {
           acc[c.id] = c.name;
+          acc[c.name] ??= c.name; // gastos antiguos guardados con el nombre
           return acc;
         }, {} as Record<string, string>);
 
@@ -153,10 +154,7 @@ export class ExpensesComponent implements OnInit {
       .getUserFixedExpensesByMonth$(this.selectedMonthToApply)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(expenses => {
-        this.fixedExpenses = expenses.map(exp => ({
-          ...exp,
-          category: this.categoriesMap[exp.category] || 'Sin categoría'
-        }));
+        this.fixedExpenses = expenses;
 
         this.recalculateSummary();
       });
