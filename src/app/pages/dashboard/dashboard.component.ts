@@ -29,7 +29,6 @@ import { ThemeService } from '../../core/services/theme.service';
 import { chartColors, doughnutOptions } from '../../core/utils/charts';
 import {
   expensesByCategory,
-  groupSmallCategories,
   NO_CATEGORY,
   periodTotals,
   sumAmounts,
@@ -97,12 +96,10 @@ export class DashboardComponent {
     }
 
     const { categories: colors, other } = chartColors(this.theme.isDark());
-    const totals = groupSmallCategories(
-      expensesByCategory(data.expenses, data.movements, data.categories),
-      colors.length
-    );
+    const totals = expensesByCategory(data.expenses, data.movements, data.categories);
     const total = sumAmounts(totals);
 
+    // Las categorías mayores llevan color propio; las demás comparten el gris.
     return totals.map((item, index) => ({
       ...item,
       color: colors[index] ?? other,

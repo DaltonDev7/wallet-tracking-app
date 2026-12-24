@@ -101,9 +101,9 @@
             class="block h-full" />
         </div>
 
-        <ul class="divide-y divide-line">
+        <ul [class]="expenseBreakdown().length > 8 ? 'gap-x-10 xl:columns-2' : ''">
           @for (item of expenseBreakdown(); track item.name) {
-            <li class="flex items-center gap-3 py-2.5 text-sm">
+            <li class="flex break-inside-avoid items-center gap-3 border-b border-line py-2.5 text-sm">
               <span class="h-2.5 w-2.5 shrink-0 rounded-full" [style.background]="item.color"></span>
               <span class="min-w-0 flex-1 truncate text-ink">{{ item.name }}</span>
               <span class="font-medium tabular-nums text-ink">
